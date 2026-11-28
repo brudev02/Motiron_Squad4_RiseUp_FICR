@@ -8,6 +8,7 @@ export const SITUACOES_DOCUMENTO = [
   "Vigente",
   "A vencer",
   "Vencido",
+  "Sem validade", // inconsistência de registro legado, não estado de validade
 ] as const;
 export type SituacaoDocumento = (typeof SITUACOES_DOCUMENTO)[number];
 
@@ -96,6 +97,7 @@ export type Resumo = {
     documentos: number;
     documentosAtivos: number;
     aVencer: number;
+    semValidade: number;
     vencidos: number;
     tarefasPendentes: number;
     pendencias: number;

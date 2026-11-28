@@ -27,11 +27,11 @@ export function ConfirmarAcao({
   onCancelar,
 }: Props) {
   return (
-    <Modal aberto={aberto} titulo={titulo} onFechar={onCancelar}>
-      <p className="text-sm text-escuro/70">{descricao}</p>
+    <Modal aberto={aberto} titulo={titulo} onFechar={onCancelar} fechamentoBloqueado={pendente}>
+      <p className="text-sm text-ui-secundario">{descricao}</p>
 
       <div className="mt-6 flex justify-end gap-2">
-        <button type="button" onClick={onCancelar} className={BOTAO_SECUNDARIO}>
+        <button type="button" onClick={onCancelar} disabled={pendente} className={BOTAO_SECUNDARIO}>
           Cancelar
         </button>
         <button

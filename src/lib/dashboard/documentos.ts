@@ -1,10 +1,11 @@
+import { transacaoDashboard } from "./transacao";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
-import { erroGeral } from "@/lib/api";
+import { ErroApi, erroGeral } from "@/lib/api";
 import { validarUnidadeAtiva, exigirRegistroEditavel } from "./unidade-regras";
 import type { DocumentoEntrada } from "@/lib/validacao/dashboard";
 import { registrarAtividade } from "./atividades";
-import { deDataUTC, hojeISO, paraDataUTC } from "./datas";
+import { dataValida, deDataUTC, hojeISO, paraDataUTC } from "./datas";
 import { situacaoDocumento } from "./situacao";
 import type { DocumentoDTO } from "./tipos";
 import { excluirArquivoDocumento } from "@/lib/arquivos-documentos";
@@ -82,15 +83,18 @@ export async function criarDocumento(
   usuarioId: string,
   dados: DocumentoEntrada
 ): Promise<DocumentoDTO> {
-  await validarUnidadeAtiva(usuarioId, dados.unidadeId);
+  return transacaoDashboard(async (tx) => {
+    if (!dados.vencimento || !dataValida(dados.vencimento)) throw new ErroApi(400, { vencimento: ["Informe uma data de validade válida."] });
+    await validarUnidadeAtiva(tx, usuarioId, dados.unidadeId);
 
-  const linha = await prisma.documento.create({
-    data: { ...dadosParaBanco(dados), usuarioId },
-    include: incluirUnidade,
+    const linha = await tx.documento.create({
+      data: { ...dadosParaBanco(dados), usuarioId },
+      include: incluirUnidade,
+    });
+
+    await registrarAtividade(usuarioId, "documento", `Documento “${linha.nome}” cadastrado`, tx);
+    return paraDTO(linha, hojeISO());
   });
-
-  await registrarAtividade(usuarioId, "documento", `Documento “${linha.nome}” cadastrado`);
-  return paraDTO(linha, hojeISO());
 }
 
 export async function atualizarDocumento(
@@ -98,48 +102,53 @@ export async function atualizarDocumento(
   id: string,
   dados: DocumentoEntrada
 ): Promise<DocumentoDTO> {
-  const existente = await prisma.documento.findFirst({
-    where: { id, usuarioId },
-    select: { id: true, unidade: { select: { situacao: true } } },
+  return transacaoDashboard(async (tx) => {
+    const existente = await tx.documento.findFirst({
+      where: { id, usuarioId },
+      select: { id: true, unidade: { select: { situacao: true } } },
+    });
+    if (!existente) throw erroGeral(404, "Documento não encontrado.");
+    exigirRegistroEditavel(existente.unidade);
+
+    if (!dados.vencimento || !dataValida(dados.vencimento)) throw new ErroApi(400, { vencimento: ["Informe uma data de validade válida."] });
+    await validarUnidadeAtiva(tx, usuarioId, dados.unidadeId);
+
+    const linha = await tx.documento.update({
+      where: { id },
+      data: dadosParaBanco(dados),
+      include: incluirUnidade,
+    });
+
+    await registrarAtividade(usuarioId, "documento", `Documento “${linha.nome}” atualizado`, tx);
+    return paraDTO(linha, hojeISO());
   });
-  if (!existente) throw erroGeral(404, "Documento não encontrado.");
-  exigirRegistroEditavel(existente.unidade);
-
-  await validarUnidadeAtiva(usuarioId, dados.unidadeId);
-
-  const linha = await prisma.documento.update({
-    where: { id },
-    data: dadosParaBanco(dados),
-    include: incluirUnidade,
-  });
-
-  await registrarAtividade(usuarioId, "documento", `Documento “${linha.nome}” atualizado`);
-  return paraDTO(linha, hojeISO());
 }
 
 export async function removerDocumento(usuarioId: string, id: string): Promise<void> {
-  // Busca o documento e a chave do PDF, garantindo que pertence ao usuário.
-  const existente = await prisma.documento.findFirst({
-    where: { id, usuarioId },
-    select: {
-      nome: true,
-      arquivoChave: true,
-      unidade: { select: { situacao: true } },
-    },
+  const chave = await transacaoDashboard(async (tx) => {
+    // Busca o documento e a chave do PDF, garantindo que pertence ao usuário.
+    const existente = await tx.documento.findFirst({
+      where: { id, usuarioId },
+      select: {
+        nome: true,
+        arquivoChave: true,
+        unidade: { select: { situacao: true } },
+      },
+    });
+
+    if (!existente) throw erroGeral(404, "Documento não encontrado.");
+    exigirRegistroEditavel(existente.unidade);
+
+    // Exclui o cadastro do banco de dados.
+    await tx.documento.delete({ where: { id } });
+
+    await registrarAtividade(
+      usuarioId,
+      "documento",
+      `Documento “${existente.nome}” excluído`,
+      tx
+    );
+    return existente.arquivoChave;
   });
-
-  if (!existente) throw erroGeral(404, "Documento não encontrado.");
-  exigirRegistroEditavel(existente.unidade);
-
-  // Exclui o cadastro do banco de dados.
-  await prisma.documento.delete({ where: { id } });
-
-  // Exclui também o PDF associado, caso exista.
-  await excluirArquivoDocumento(existente.arquivoChave);
-
-  await registrarAtividade(
-    usuarioId,
-    "documento",
-    `Documento “${existente.nome}” excluído`
-  );
+  await excluirArquivoDocumento(chave);
 }

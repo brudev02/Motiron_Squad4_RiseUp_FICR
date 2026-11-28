@@ -30,7 +30,7 @@ export function AcoesLinha({ nome, onEditar, onExcluir, extra }: Props) {
         onClick={onExcluir}
         aria-label={`Excluir ${nome}`}
         title="Excluir"
-        className={`${BOTAO_ICONE} hover:bg-perigo-fundo hover:text-perigo`}
+        className={`${BOTAO_ICONE} hover:bg-ui-perigo-fundo hover:text-ui-perigo`}
       >
         <Icone nome="lixeira" className="h-4 w-4" />
       </button>

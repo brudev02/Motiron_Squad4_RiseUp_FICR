@@ -42,9 +42,9 @@ export default async function CadastroPerfilPage({
 
           <FormCadastro perfil={perfil} />
 
-          <p className="mt-3 text-center text-xs text-white/70">
+          <p className="mt-3 text-center text-xs text-white/85">
             Já tem uma conta?{" "}
-            <Link href="/login" className="text-white/60 hover:text-white">
+            <Link href="/login" className="text-white/85 hover:text-white">
               Entrar
             </Link>
           </p>

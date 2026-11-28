@@ -77,7 +77,7 @@ export function MockupDashboard() {
           <span className="h-2 w-2 rounded-full bg-escuro/20" />
           <span className="h-2 w-2 rounded-full bg-escuro/20" />
         </div>
-        <div className="mx-auto rounded bg-white px-8 py-0.5 text-[9px] text-escuro/40">
+        <div className="mx-auto rounded bg-white px-8 py-0.5 text-[9px] text-escuro/70">
           app.adgestion.com.br/dashboard
         </div>
       </div>
@@ -94,14 +94,14 @@ export function MockupDashboard() {
 
           {GRUPOS_MENU.map((grupo) => (
             <div key={grupo.id}>
-              <p className="mb-1 px-2 text-[7px] font-semibold uppercase tracking-widest text-white/40">
+              <p className="mb-1 px-2 text-[7px] font-semibold uppercase tracking-widest text-white/85">
                 {grupo.titulo}
               </p>
               {ITENS_MENU.filter((item) => item.grupo === grupo.id).map((item) => (
                 <span
                   key={item.href}
                   className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[10px] ${
-                    item.href === "/dashboard" ? "bg-destaque text-white" : "text-white/70"
+                    item.href === "/dashboard" ? "bg-destaque text-escuro" : "text-white/85"
                   }`}
                 >
                   <Icone nome={item.icone} className="h-3 w-3" />
@@ -118,7 +118,7 @@ export function MockupDashboard() {
             <span className="text-[9px] leading-tight">
               Empresa Exemplo
               <br />
-              <span className="text-white/50">Empresa</span>
+              <span className="text-white/85">Empresa</span>
             </span>
           </div>
         </aside>
@@ -127,16 +127,16 @@ export function MockupDashboard() {
         <div className="min-w-0 flex-1 bg-fundo-claro">
           {/* cabeçalho superior */}
           <div className="flex h-10 items-center justify-between gap-3 border-b border-escuro/10 bg-white px-4">
-            <p className="text-[9px] text-escuro/50">
+            <p className="text-[9px] text-escuro/70">
               Workspace <span className="mx-1">/</span>
               <b className="font-semibold text-escuro">Visão geral</b>
             </p>
             <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1 rounded-md border border-escuro/15 px-2 py-1 text-[8px] text-escuro/40 sm:flex">
+              <span className="hidden items-center gap-1 rounded-md border border-escuro/15 px-2 py-1 text-[8px] text-escuro/70 sm:flex">
                 <Icone nome="busca" className="h-2.5 w-2.5" />
                 Buscar nesta página...
               </span>
-              <Icone nome="sino" className="h-3.5 w-3.5 text-escuro/50" />
+              <Icone nome="sino" className="h-3.5 w-3.5 text-escuro/70" />
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-painel text-[7px] font-semibold text-white">
                 EX
               </span>
@@ -148,21 +148,21 @@ export function MockupDashboard() {
               Visão executiva
             </p>
             <h3 className="mt-1 text-base font-semibold tracking-tight">Bom dia, Empresa!</h3>
-            <p className="text-[9px] text-escuro/60">
+            <p className="text-[9px] text-escuro/70">
               Acompanhe os principais indicadores da sua operação.
             </p>
 
             <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
               {indicadores.map((i) => (
                 <div key={i.titulo} className={`${painel} p-2.5`}>
-                  <div className="flex items-start justify-between gap-1 text-[8px] text-escuro/60">
+                  <div className="flex items-start justify-between gap-1 text-[8px] text-escuro/70">
                     {i.titulo}
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${i.tom}`}>
                       <Icone nome={i.icone} className="h-3 w-3" />
                     </span>
                   </div>
                   <p className="mt-1 text-lg font-semibold leading-none tracking-tight">{i.valor}</p>
-                  <p className="mt-1 text-[7px] text-escuro/50">{i.nota}</p>
+                  <p className="mt-1 text-[7px] text-escuro/70">{i.nota}</p>
                 </div>
               ))}
             </div>
@@ -170,9 +170,9 @@ export function MockupDashboard() {
             <div className="mt-2 grid gap-2 md:grid-cols-[1.45fr_1fr]">
               <div className={`${painel} p-3`}>
                 <p className="text-[10px] font-semibold">Visão de atividades</p>
-                <p className="mb-2 text-[7px] text-escuro/50">Tarefas por mês (pelo prazo)</p>
+                <p className="mb-2 text-[7px] text-escuro/70">Tarefas por mês (pelo prazo)</p>
                 <BarrasAtividade pontos={pontos} className="h-20" compacto />
-                <div className="mt-2 flex gap-3 text-[7px] text-escuro/60">
+                <div className="mt-2 flex gap-3 text-[7px] text-escuro/70">
                   <span className="flex items-center gap-1">
                     <i className="h-1.5 w-1.5 rounded-sm bg-painel" /> Concluídas
                   </span>
@@ -184,12 +184,12 @@ export function MockupDashboard() {
 
               <div className={`${painel} p-3`}>
                 <p className="text-[10px] font-semibold">Status dos documentos</p>
-                <p className="mb-2 text-[7px] text-escuro/50">Distribuição por situação</p>
+                <p className="mb-2 text-[7px] text-escuro/70">Distribuição por situação</p>
                 <div className="flex items-center justify-center gap-3">
                   <Donut fatias={distribuicao} className="h-16 w-16" rotuloCentral={false} />
                   <ul className="grid gap-1">
                     {distribuicao.map((f) => (
-                      <li key={f.rotulo} className="flex items-center gap-1.5 text-[8px] text-escuro/60">
+                      <li key={f.rotulo} className="flex items-center gap-1.5 text-[8px] text-escuro/70">
                         <i className={`h-1.5 w-1.5 rounded-sm ${COR_SITUACAO[f.rotulo].ponto}`} />
                         {f.rotulo}
                         <b className="ml-auto pl-2 text-escuro">{f.valor}</b>
@@ -208,7 +208,7 @@ export function MockupDashboard() {
                     <li key={d.nome} className="flex items-center gap-2 py-1.5 text-[8px]">
                       <span className="min-w-0 flex-1">
                         <b className="block truncate font-medium">{d.nome}</b>
-                        <span className="text-escuro/50">
+                        <span className="text-escuro/70">
                           {d.unidade} · {d.prazo}
                         </span>
                       </span>
@@ -229,7 +229,7 @@ export function MockupDashboard() {
                         <Icone nome={a.icone} className="h-2.5 w-2.5" />
                       </span>
                       <span className="flex-1 text-[8px] leading-snug">{a.texto}</span>
-                      <span className="whitespace-nowrap text-[7px] text-escuro/50">{a.quando}</span>
+                      <span className="whitespace-nowrap text-[7px] text-escuro/70">{a.quando}</span>
                     </li>
                   ))}
                 </ul>

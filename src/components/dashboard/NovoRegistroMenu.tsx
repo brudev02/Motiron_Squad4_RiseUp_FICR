@@ -50,7 +50,7 @@ export function NovoRegistroMenu() {
           />
           <ul
             role="menu"
-            className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-xl border border-escuro/10 bg-white py-1 shadow-xl"
+            className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-xl border border-ui-borda bg-ui-superficie py-1 shadow-xl"
           >
             {opcoes.map((opcao) => (
               <li key={opcao.href} role="none">
@@ -58,9 +58,9 @@ export function NovoRegistroMenu() {
                   href={opcao.href}
                   role="menuitem"
                   onClick={() => setAberto(false)}
-                  className="flex items-center gap-3 px-4 py-2.5 text-xs hover:bg-escuro/5"
+                  className="flex items-center gap-3 px-4 py-2.5 text-xs hover:bg-ui-hover"
                 >
-                  <Icone nome={opcao.icone} className="h-4 w-4 text-painel" />
+                  <Icone nome={opcao.icone} className="h-4 w-4 text-ui-link" />
                   {opcao.nome}
                 </Link>
               </li>

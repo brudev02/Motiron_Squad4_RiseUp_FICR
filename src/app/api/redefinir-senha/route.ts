@@ -1,66 +1,24 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { senhaEmUsoPorOutraConta } from "@/lib/password";
-
-const schema = z
-  .object({
-    email: z.string().trim().email("Informe um e-mail válido.").toLowerCase(),
-    novaSenha: z.string().min(8, "A senha deve ter ao menos 8 caracteres."),
-    confirmarNovaSenha: z.string().min(1, "Confirme a nova senha."),
-  })
-  .refine((dados) => dados.novaSenha === dados.confirmarNovaSenha, {
-    message: "As senhas não coincidem.",
-    path: ["confirmarNovaSenha"],
-  });
+import { exigirUsuarioApi, lerEValidar, responderErro, ErroApi } from "@/lib/api";
+import { alterarSenhaSchema } from "@/lib/validacao/auth";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => null);
-    const resultado = schema.safeParse(body);
-
-    if (!resultado.success) {
-      return NextResponse.json(
-        { erro: resultado.error.issues[0]?.message ?? "Dados inválidos." },
-        { status: 400 }
-      );
+    // A conta alvo é sempre a da sessão, nunca um e-mail fornecido pelo cliente.
+    const usuario = await exigirUsuarioApi();
+    const dados = await lerEValidar(req, alterarSenhaSchema);
+    const conta = await prisma.usuario.findUnique({ where: { id: usuario.id }, select: { senhaHash: true } });
+    if (!conta || !(await bcrypt.compare(dados.senhaAtual, conta.senhaHash))) {
+      throw new ErroApi(403, { senhaAtual: ["Senha atual incorreta."] });
     }
-
-    const usuario = await prisma.usuario.findUnique({
-      where: { email: resultado.data.email },
-      select: { id: true },
-    });
-
-    if (!usuario) {
-      return NextResponse.json(
-        { erro: "Não foi possível redefinir a senha com os dados informados." },
-        { status: 400 }
-      );
-    }
-
-    if (await senhaEmUsoPorOutraConta(resultado.data.novaSenha, usuario.id)) {
-      return NextResponse.json(
-        {
-          erro: "Esta senha já está em uso por outra conta. Escolha outra senha.",
-        },
-        { status: 409 }
-      );
-    }
-
-    const senhaHash = await bcrypt.hash(resultado.data.novaSenha, 12);
-
-    await prisma.usuario.update({
-      where: { id: usuario.id },
-      data: { senhaHash },
-    });
-
+    const senhaHash = await bcrypt.hash(dados.novaSenha, 12);
+    // Não sobrescreve uma alteração concorrente da mesma conta.
+    const alteracao = await prisma.usuario.updateMany({ where: { id: usuario.id, senhaHash: conta.senhaHash }, data: { senhaHash } });
+    if (alteracao.count !== 1) throw new ErroApi(409, { geral: ["A senha foi alterada. Entre novamente e tente outra vez."] });
     return NextResponse.json({ ok: true });
   } catch (erro) {
-    console.error("Erro ao redefinir senha:", erro);
-    return NextResponse.json(
-      { erro: "Erro interno ao redefinir a senha." },
-      { status: 500 }
-    );
+    return responderErro(erro);
   }
 }

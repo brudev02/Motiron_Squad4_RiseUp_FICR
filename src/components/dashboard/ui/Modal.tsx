@@ -10,13 +10,14 @@ type Props = {
   descricao?: string;
   onFechar: () => void;
   children: ReactNode;
+  fechamentoBloqueado?: boolean;
 };
 
 // Modal baseado no elemento nativo <dialog>: o navegador cuida do foco
 // preso dentro do modal, da tecla Esc e do fundo escurecido.
 // O conteúdo só é montado enquanto está aberto, então os formulários
 // começam sempre limpos.
-export function Modal({ aberto, titulo, descricao, onFechar, children }: Props) {
+export function Modal({ aberto, titulo, descricao, onFechar, children, fechamentoBloqueado = false }: Props) {
   const referencia = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
 
@@ -32,12 +33,13 @@ export function Modal({ aberto, titulo, descricao, onFechar, children }: Props) 
     <dialog
       ref={referencia}
       aria-labelledby={idTitulo}
-      onClose={onFechar}
+      onCancel={(evento) => { if (fechamentoBloqueado) evento.preventDefault(); }}
+      onClose={() => { if (aberto) onFechar(); }}
       onClick={(evento) => {
         // Clique no fundo escurecido (o próprio <dialog>) fecha o modal.
-        if (evento.target === evento.currentTarget) onFechar();
+        if (evento.target === evento.currentTarget && !fechamentoBloqueado) onFechar();
       }}
-      className="m-auto w-[min(34rem,calc(100%-2rem))] rounded-2xl bg-white p-0 text-escuro shadow-2xl backdrop:bg-escuro/60"
+      className="m-auto w-[calc(100%_-_2rem)] max-w-[34rem] max-h-[calc(100dvh_-_2rem)] overflow-y-auto rounded-2xl bg-ui-superficie p-0 text-ui-texto shadow-2xl backdrop:bg-ui-overlay"
     >
       {aberto && (
         <div className="p-6">
@@ -46,11 +48,12 @@ export function Modal({ aberto, titulo, descricao, onFechar, children }: Props) 
               <h2 id={idTitulo} className="text-lg font-semibold">
                 {titulo}
               </h2>
-              {descricao && <p className="mt-1 text-xs text-escuro/60">{descricao}</p>}
+              {descricao && <p className="mt-1 text-xs text-ui-secundario">{descricao}</p>}
             </div>
             <button
               type="button"
               onClick={onFechar}
+              disabled={fechamentoBloqueado}
               aria-label="Fechar"
               className={BOTAO_ICONE}
             >

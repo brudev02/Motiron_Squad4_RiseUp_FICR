@@ -63,23 +63,26 @@ export async function carregarResumo(usuarioId: string): Promise<Resumo> {
   const aVencer = documentos.filter((d) => d.situacao === "A vencer").length;
   const vencidos = documentos.filter((d) => d.situacao === "Vencido").length;
 
+  const semValidade = documentos.filter(d => d.situacao === "Sem validade").length;
+
   return {
     totais: {
       unidades: unidades.length,
       unidadesAtivas: unidades.filter((u) => u.situacao === "Ativa").length,
       documentos: documentos.length,
-      documentosAtivos: documentos.length - vencidos,
+      documentosAtivos: documentos.length - vencidos - semValidade,
       aVencer,
+      semValidade,
       vencidos,
       tarefasPendentes: tarefas.filter((t) => t.status !== "Concluída").length,
-      pendencias: aVencer + vencidos + tarefas.filter(t => t.status !== "Concluída").length,
+      pendencias: aVencer + vencidos + semValidade + tarefas.filter(t => t.status !== "Concluída").length,
       tarefasAtrasadas: tarefas.filter((t) => t.atrasada).length,
     },
     atividade6m: atividadePorMes(tarefasComMes, ultimosMeses(6, hoje)),
     atividadeAno: atividadePorMes(tarefasComMes, mesesDoAno(hoje)),
     distribuicao: distribuirDocumentos(documentos),
     atencao: documentos
-      .filter((d) => d.situacao === "Vencido" || d.situacao === "A vencer")
+      .filter((d) => d.situacao !== "Vigente")
       .slice(0, 6),
     recentes,
   };
@@ -93,7 +96,7 @@ export async function carregarAlertas(usuarioId: string): Promise<Alerta[]> {
   ]);
 
   const deDocumentos: Alerta[] = documentos
-    .filter((d) => d.situacao === "Vencido" || d.situacao === "A vencer")
+    .filter((d) => d.situacao !== "Vigente")
     .map((d) => ({
       id: `doc-${d.id}`,
       tipo: "documento",
@@ -101,7 +104,7 @@ export async function carregarAlertas(usuarioId: string): Promise<Alerta[]> {
       detalhe:
         d.situacao === "Vencido"
           ? `Venceu em ${formatarData(d.vencimento)}`
-          : `Vence em ${formatarData(d.vencimento)}`,
+          : d.situacao === "Sem validade" ? "Informe a validade do documento" : `Vence em ${formatarData(d.vencimento)}`,
       gravidade: d.situacao === "Vencido" ? "perigo" : "aviso",
       href: "/dashboard/documentos-nova",
     }));

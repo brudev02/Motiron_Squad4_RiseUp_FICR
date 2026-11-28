@@ -9,6 +9,7 @@ import {
   opcoesCookieSessao,
 } from "@/lib/sessao";
 import { loginSchema } from "@/lib/validacao/auth";
+import { errosPorCampo } from "@/lib/validacao/dashboard";
 
 const MAX_TENTATIVAS = 5;
 const JANELA_TENTATIVAS = 15 * 60 * 1000;
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
 
     if (!validacao.success) {
       return NextResponse.json(
-        { erro: validacao.error.issues[0]?.message ?? "Dados inválidos." },
+        { erro: validacao.error.issues[0]?.message ?? "Dados inválidos.", erros: errosPorCampo(validacao.error.issues) },
         { status: 400 }
       );
     }

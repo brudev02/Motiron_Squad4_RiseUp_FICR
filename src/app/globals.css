@@ -31,3 +31,176 @@ body {
   color: #ffffff;
   font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
 }
+
+/* Foco de teclado visível em fundos claros e escuros; não altera o mouse. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #03303a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
+/* Tokens semânticos do dashboard: os valores claros reproduzem a paleta original.
+   A preferência escura só altera a área autenticada, inclusive os toasts. */
+@theme inline {
+  --color-ui-fundo: var(--adg-ui-fundo);
+  --color-ui-superficie: var(--adg-ui-superficie);
+  --color-ui-campo: var(--adg-ui-campo);
+  --color-ui-sidebar: var(--adg-ui-sidebar);
+  --color-ui-texto: var(--adg-ui-texto);
+  --color-ui-secundario: var(--adg-ui-secundario);
+  --color-ui-secundario-forte: var(--adg-ui-secundario-forte);
+  --color-ui-borda: var(--adg-ui-borda);
+  --color-ui-borda-controle: var(--adg-ui-borda-controle);
+  --color-ui-divisor: var(--adg-ui-divisor);
+  --color-ui-hover: var(--adg-ui-hover);
+  --color-ui-suave: var(--adg-ui-suave);
+  --color-ui-destaque-suave: var(--adg-ui-destaque-suave);
+  --color-ui-hover-linha: var(--adg-ui-hover-linha);
+  --color-ui-caixa: var(--adg-ui-caixa);
+  --color-ui-primario: var(--adg-ui-primario);
+  --color-ui-primario-hover: var(--adg-ui-primario-hover);
+  --color-ui-sobre-primario: var(--adg-ui-sobre-primario);
+  --color-ui-link: var(--adg-ui-link);
+  --color-ui-ok: var(--adg-ui-ok);
+  --color-ui-ok-fundo: var(--adg-ui-ok-fundo);
+  --color-ui-aviso: var(--adg-ui-aviso);
+  --color-ui-aviso-fundo: var(--adg-ui-aviso-fundo);
+  --color-ui-perigo: var(--adg-ui-perigo);
+  --color-ui-perigo-fundo: var(--adg-ui-perigo-fundo);
+  --color-ui-sobre-perigo: var(--adg-ui-sobre-perigo);
+  --color-ui-info: var(--adg-ui-info);
+  --color-ui-info-fundo: var(--adg-ui-info-fundo);
+  --color-ui-inativa: var(--adg-ui-inativa);
+  --color-ui-inativa-fundo: var(--adg-ui-inativa-fundo);
+  --color-ui-pendente: var(--adg-ui-pendente);
+  --color-ui-pendente-fundo: var(--adg-ui-pendente-fundo);
+  --color-ui-grafico-vigente: var(--adg-ui-grafico-vigente);
+  --color-ui-grafico-aviso: var(--adg-ui-grafico-aviso);
+  --color-ui-grafico-perigo: var(--adg-ui-grafico-perigo);
+  --color-ui-grafico-aberto: var(--adg-ui-grafico-aberto);
+  --color-ui-grafico-concluido: var(--adg-ui-grafico-concluido);
+  --color-ui-grafico-neutro: var(--adg-ui-grafico-neutro);
+  --color-ui-overlay: var(--adg-ui-overlay);
+  --color-ui-sidebar-ink: var(--adg-ui-sidebar-ink);
+  --color-ui-sidebar-avatar: var(--adg-ui-sidebar-avatar);
+  --color-ui-sidebar-texto: var(--adg-ui-sidebar-texto);
+  --color-ui-sidebar-secundario: var(--adg-ui-sidebar-secundario);
+}
+
+:root {
+  --adg-ui-fundo: #eef6f3;
+  --adg-ui-superficie: #ffffff;
+  --adg-ui-campo: #ffffff;
+  --adg-ui-sidebar: #03303a;
+  --adg-ui-texto: #03303a;
+  --adg-ui-secundario: color-mix(in oklab, #03303a 70%, transparent);
+  --adg-ui-secundario-forte: color-mix(in oklab, #03303a 80%, transparent);
+  --adg-ui-borda: color-mix(in oklab, #03303a 10%, transparent);
+  --adg-ui-borda-controle: color-mix(in oklab, #03303a 15%, transparent);
+  --adg-ui-divisor: color-mix(in oklab, #03303a 5%, transparent);
+  --adg-ui-hover: color-mix(in oklab, #03303a 5%, transparent);
+  --adg-ui-suave: color-mix(in oklab, #03303a 3%, transparent);
+  --adg-ui-destaque-suave: color-mix(in oklab, #a8d5c8 40%, transparent);
+  --adg-ui-hover-linha: color-mix(in oklab, #eef6f3 50%, transparent);
+  --adg-ui-caixa: color-mix(in oklab, #eef6f3 40%, transparent);
+  --adg-ui-primario: #1f5d60;
+  --adg-ui-primario-hover: #03303a;
+  --adg-ui-sobre-primario: #ffffff;
+  --adg-ui-link: #1f5d60;
+  --adg-ui-ok: #17784f;
+  --adg-ui-ok-fundo: #dff3e8;
+  --adg-ui-aviso: #8a5a00;
+  --adg-ui-aviso-fundo: #fdf0d2;
+  --adg-ui-perigo: #b42318;
+  --adg-ui-perigo-fundo: #fde7e4;
+  --adg-ui-sobre-perigo: #ffffff;
+  --adg-ui-info: #1f5d60;
+  --adg-ui-info-fundo: color-mix(in oklab, #a8d5c8 40%, transparent);
+  --adg-ui-inativa: color-mix(in oklab, #03303a 70%, transparent);
+  --adg-ui-inativa-fundo: color-mix(in oklab, #03303a 5%, transparent);
+  --adg-ui-pendente: color-mix(in oklab, #03303a 70%, transparent);
+  --adg-ui-pendente-fundo: color-mix(in oklab, #03303a 5%, transparent);
+  --adg-ui-grafico-vigente: #1f5d60;
+  --adg-ui-grafico-aviso: #e2a93b;
+  --adg-ui-grafico-perigo: #b42318;
+  --adg-ui-grafico-aberto: #a8d5c8;
+  --adg-ui-grafico-concluido: #1f5d60;
+  --adg-ui-grafico-neutro: var(--color-slate-500, #64748b);
+  --adg-ui-overlay: color-mix(in oklab, #03303a 60%, transparent);
+  --adg-ui-sidebar-ink: #03303a;
+  --adg-ui-sidebar-avatar: #ffffff;
+  --adg-ui-sidebar-texto: #ffffff;
+  --adg-ui-sidebar-secundario: color-mix(in oklab, #ffffff 85%, transparent);
+}
+
+html[data-theme="dark"] .adg-dashboard {
+  color-scheme: dark;
+  --adg-ui-fundo: #0B1E23;
+  --adg-ui-superficie: #142F35;
+  --adg-ui-campo: #1C3D43;
+  --adg-ui-sidebar: #03303A;
+  --adg-ui-texto: #E8F3F0;
+  --adg-ui-secundario: #9DB8B5;
+  --adg-ui-secundario-forte: #9DB8B5;
+  --adg-ui-borda: #29474D;
+  --adg-ui-borda-controle: #749998;
+  --adg-ui-divisor: #29474D;
+  --adg-ui-hover: #1C3D43;
+  --adg-ui-suave: #1C3D43;
+  --adg-ui-destaque-suave: #1C3D43;
+  --adg-ui-hover-linha: #1C3D43;
+  --adg-ui-caixa: #1C3D43;
+  --adg-ui-primario: #4AA396;
+  --adg-ui-primario-hover: #65B8AB;
+  --adg-ui-sobre-primario: #0B1E23;
+  --adg-ui-link: #77C6B8;
+  --adg-ui-ok: #4ADE80;
+  --adg-ui-ok-fundo: #1A4437;
+  --adg-ui-aviso: #FBBF24;
+  --adg-ui-aviso-fundo: #483D25;
+  --adg-ui-perigo: #F87171;
+  --adg-ui-perigo-fundo: #3B252B;
+  --adg-ui-sobre-perigo: #0B1E23;
+  --adg-ui-info: #60A5FA;
+  --adg-ui-info-fundo: #1C3449;
+  --adg-ui-inativa: #F87171;
+  --adg-ui-inativa-fundo: #3B252B;
+  --adg-ui-pendente: #FBBF24;
+  --adg-ui-pendente-fundo: #483D25;
+  --adg-ui-grafico-vigente: #4ADE80;
+  --adg-ui-grafico-aviso: #FBBF24;
+  --adg-ui-grafico-perigo: #F87171;
+  --adg-ui-grafico-aberto: #749998;
+  --adg-ui-grafico-concluido: #4AA396;
+  --adg-ui-grafico-neutro: #9DB8B5;
+  --adg-ui-overlay: color-mix(in oklab, #0B1E23 80%, transparent);
+  --adg-ui-sidebar-ink: #0B1E23;
+  --adg-ui-sidebar-avatar: #0B1E23;
+  --adg-ui-sidebar-texto: #E8F3F0;
+  --adg-ui-sidebar-secundario: #9DB8B5;
+}
+
+/* O backdrop do dialog nativo não herda propriedades do seu elemento. */
+html[data-theme="dark"] .adg-dashboard dialog::backdrop {
+  background-color: color-mix(in oklab, #0B1E23 80%, transparent);
+}
+
+html[data-theme="dark"] .adg-dashboard :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #77C6B8;
+  box-shadow: 0 0 0 4px #0B1E23;
+}
+
+/* Exibir o ícone correto antes da hidratação, sem trocar a árvore React. */
+.adg-theme-sun { display: none; }
+html[data-theme="dark"] .adg-theme-sun { display: inline-flex; }
+html[data-theme="dark"] .adg-theme-moon { display: none; }
+
+/* A listagem de detalhe mantém o texto simples no modo claro. */
+html[data-theme="dark"] .adg-dashboard [data-adg-documento-status="Vigente"] { color: var(--adg-ui-ok); }
+html[data-theme="dark"] .adg-dashboard [data-adg-documento-status="A vencer"] { color: var(--adg-ui-aviso); }
+html[data-theme="dark"] .adg-dashboard [data-adg-documento-status="Vencido"] { color: var(--adg-ui-perigo); }
+html[data-theme="dark"] .adg-dashboard [data-adg-documento-status="Sem validade"] { color: var(--adg-ui-secundario); }
+
+/* Evita barra de rolagem clara e fundo da página exposto no modo escuro. */
+html[data-theme="dark"]:has(.adg-dashboard) { color-scheme: dark; }
+html[data-theme="dark"]:has(.adg-dashboard) body { background: #0B1E23; }

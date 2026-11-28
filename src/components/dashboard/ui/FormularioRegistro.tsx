@@ -58,7 +58,7 @@ export function FormularioRegistro<T>({
       {children(erros)}
 
       {erros.geral && (
-        <p role="alert" className="rounded-lg bg-perigo-fundo px-3 py-2 text-xs text-perigo">
+        <p role="alert" className="rounded-lg bg-ui-perigo-fundo px-3 py-2 text-xs text-ui-perigo">
           {erros.geral}
         </p>
       )}

@@ -8,7 +8,7 @@ export function Cabecalho() {
           Adgestion
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm text-white/70 md:flex">
+        <nav className="hidden items-center gap-8 text-sm text-white/85 md:flex">
           <a href="#plataforma" className="transition hover:text-white">
             Plataforma
           </a>
@@ -27,7 +27,7 @@ export function Cabecalho() {
           </Link>
           <Link
             href="/cadastro"
-            className="inline-flex h-9 items-center rounded-md bg-destaque px-4 text-sm font-medium text-white transition hover:brightness-110"
+            className="inline-flex h-9 items-center rounded-md bg-destaque px-4 text-sm font-medium text-escuro transition hover:brightness-110"
           >
             Começar agora
           </Link>

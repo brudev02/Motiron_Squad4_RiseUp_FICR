@@ -35,14 +35,14 @@ export function Recursos() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-destaque">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-painel">
               Menos complexidade, mais gestão
             </p>
             <h2 className="mt-2 text-2xl font-semibold md:text-3xl">
               O essencial para sua operação fluir.
             </h2>
           </div>
-          <p className="max-w-xs text-xs text-escuro/60">
+          <p className="max-w-xs text-xs text-escuro/70">
             Três frentes conectadas para organizar o dia a dia da sua empresa com simplicidade.
           </p>
         </div>
@@ -57,7 +57,7 @@ export function Recursos() {
                 <Icone nome={r.icone} className="h-5 w-5" />
               </span>
               <h3 className="mt-5 text-base font-semibold">{r.titulo}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-escuro/60">{r.texto}</p>
+              <p className="mt-2 text-xs leading-relaxed text-escuro/70">{r.texto}</p>
               <ul className="mt-5 space-y-2 border-t border-escuro/10 pt-4 text-xs text-escuro/80">
                 {r.itens.map((item) => (
                   <li key={item} className="flex items-center gap-2">

@@ -21,8 +21,7 @@ import { CampoForm } from "./ui/CampoForm";
 import { ConfirmarAcao } from "./ui/ConfirmarAcao";
 import { FormularioRegistro } from "./ui/FormularioRegistro";
 import { Modal } from "./ui/Modal";
-
-const POR_PAGINA = 8;
+import { Paginacao, usePaginacao } from "./ui/Paginacao";
 
 type Props = {
   unidades: UnidadeDTO[];
@@ -57,20 +56,7 @@ export function DashboardUnits({ unidades, abrirNovo }: Props) {
     [unidades, situacao, busca]
   );
 
-  const [pagina, setPagina] = useState(1);
-
-  // Volta para a página 1 quando a busca ou o filtro mudam.
-  const chaveFiltro = `${situacao}|${busca}`;
-  const [chaveAnterior, setChaveAnterior] = useState(chaveFiltro);
-  if (chaveFiltro !== chaveAnterior) {
-    setChaveAnterior(chaveFiltro);
-    setPagina(1);
-  }
-
-  const totalPaginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA));
-  const paginaAtual = Math.min(pagina, totalPaginas); // evita página vazia após excluir
-  const inicio = (paginaAtual - 1) * POR_PAGINA;
-  const paginaVisivel = visiveis.slice(inicio, inicio + POR_PAGINA);
+  const paginacao = usePaginacao(visiveis, JSON.stringify([situacao, busca]));
 
   const editando = edicao.alvo && edicao.alvo !== "novo" ? edicao.alvo : null;
 
@@ -128,9 +114,10 @@ export function DashboardUnits({ unidades, abrirNovo }: Props) {
           <EstadoVazio titulo="Nada encontrado" texto="Nenhuma unidade corresponde à pesquisa ou ao filtro escolhido." />
         ) : (
           <>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de unidades">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-escuro/10">
+                <tr className="border-b border-ui-borda">
                   <th className={TH}>Unidade</th>
                   <th className={TH}>Responsável</th>
                   <th className={TH}>Cidade</th>
@@ -139,8 +126,8 @@ export function DashboardUnits({ unidades, abrirNovo }: Props) {
                   <th className={`${TH} text-right`}>Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-escuro/5">
-                {paginaVisivel.map((u) => (
+              <tbody className="divide-y divide-ui-divisor">
+                {paginacao.itens.map((u) => (
                   <tr key={u.id}>
                     <td className={`${TD} font-medium`}>
                       <Link
@@ -164,38 +151,8 @@ export function DashboardUnits({ unidades, abrirNovo }: Props) {
                 ))}
               </tbody>
             </table>
-
-            <nav
-              aria-label="Paginação das unidades"
-              className="flex flex-col items-center justify-between gap-3 border-t border-escuro/10 px-4 py-3 text-xs sm:flex-row"
-            >
-              <p aria-live="polite">
-                Mostrando {inicio + 1}–{Math.min(inicio + POR_PAGINA, visiveis.length)} de {visiveis.length}
-              </p>
-              {totalPaginas > 1 && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPagina(paginaAtual - 1)}
-                    disabled={paginaAtual === 1}
-                    className="rounded-lg border border-escuro/15 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Anterior
-                  </button>
-                  <span>
-                    Página {paginaAtual} de {totalPaginas}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPagina(paginaAtual + 1)}
-                    disabled={paginaAtual === totalPaginas}
-                    className="rounded-lg border border-escuro/15 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Próxima
-                  </button>
-                </div>
-              )}
-            </nav>
+            </div>
+            <Paginacao rotulo="unidades" {...paginacao} />
           </>
         )}
       </section>
@@ -248,7 +205,7 @@ export function DashboardUnits({ unidades, abrirNovo }: Props) {
       <ConfirmarAcao
         aberto={paraExcluir !== null}
         titulo="Excluir unidade"
-        descricao={`Tem certeza que deseja excluir “${paraExcluir?.nome ?? ""}”? Os documentos e tarefas vinculados continuam cadastrados, mas ficam sem unidade. Unidades inativas com registros vinculados precisam ser reativadas antes da exclusão.`}
+        descricao={`Tem certeza que deseja excluir “${paraExcluir?.nome ?? ""}”? Documentos vinculados permanecem cadastrados. Transfira ou exclua as tarefas vinculadas antes de excluir a unidade. Unidades inativas com registros vinculados precisam ser reativadas.`}
         rotuloConfirmar="Excluir"
         pendente={ocupado}
         onConfirmar={confirmarExclusao}

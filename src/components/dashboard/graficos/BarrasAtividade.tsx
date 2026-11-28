@@ -25,7 +25,7 @@ export function BarrasAtividade({ pontos, className = "h-48", compacto = false }
     <div
       role="img"
       aria-label={`Atividades por mês: ${totalConcluidas} concluídas e ${totalEmAberto} em aberto no período`}
-      className={`flex gap-1.5 border-b border-escuro/10 ${className}`}
+      className={`flex gap-1.5 border-b border-ui-borda ${className}`}
     >
       {pontos.map((ponto) => (
         <div
@@ -35,19 +35,19 @@ export function BarrasAtividade({ pontos, className = "h-48", compacto = false }
           <div className="relative w-full flex-1">
             <div className="absolute inset-x-0 bottom-0 flex h-full items-end justify-center gap-0.5">
               <div
-                className="w-2/5 max-w-5 rounded-t bg-painel"
+                className="w-2/5 max-w-5 rounded-t bg-ui-grafico-concluido"
                 style={{ height: altura(ponto.concluidas, maximo) }}
                 title={`${ponto.rotulo}: ${ponto.concluidas} concluídas`}
               />
               <div
-                className="w-2/5 max-w-5 rounded-t bg-campo"
+                className="w-2/5 max-w-5 rounded-t bg-ui-grafico-aberto"
                 style={{ height: altura(ponto.emAberto, maximo) }}
                 title={`${ponto.rotulo}: ${ponto.emAberto} em aberto`}
               />
             </div>
           </div>
           <span
-            className={`pb-1 text-escuro/50 ${compacto ? "text-[7px]" : "text-[10px]"}`}
+            className={`pb-1 text-ui-secundario ${compacto ? "text-[7px]" : "text-[10px]"}`}
           >
             {ponto.rotulo}
           </span>

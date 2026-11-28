@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { senhaEmUsoPorOutraConta } from "@/lib/password";
 import { cadastroSchema } from "@/lib/validacao/auth";
 import { errosPorCampo } from "@/lib/validacao/dashboard";
 
@@ -40,18 +39,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ erros: { cnpj: ["CNPJ já cadastrado"] } }, { status: 409 });
     }
 
-    if (await senhaEmUsoPorOutraConta(senha)) {
-      return NextResponse.json(
-        {
-          erros: {
-            senha: [
-              "Esta senha já está em uso por outra conta. Escolha outra senha.",
-            ],
-          },
-        },
-        { status: 409 }
-      );
-    }
 
     const senhaHash = await bcrypt.hash(senha, 12);
 

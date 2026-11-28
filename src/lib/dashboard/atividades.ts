@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { tempoRelativo } from "./datas";
 import type { AtividadeDTO, TipoAtividade } from "./tipos";
@@ -6,9 +7,10 @@ import type { AtividadeDTO, TipoAtividade } from "./tipos";
 export async function registrarAtividade(
   usuarioId: string,
   tipo: TipoAtividade,
-  descricao: string
+  descricao: string,
+  tx: Prisma.TransactionClient = prisma
 ) {
-  await prisma.atividade.create({ data: { usuarioId, tipo, descricao } });
+  await tx.atividade.create({ data: { usuarioId, tipo, descricao } });
 }
 
 export async function listarAtividadesRecentes(

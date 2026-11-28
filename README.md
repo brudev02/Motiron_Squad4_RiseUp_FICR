@@ -1,16 +1,16 @@
 # Adgestion - Plataforma de Gestão Corporativa
 
-> **Gestão centralize. Informações organizadas. Decisões mais eficientes.**
+> **Gestão centralizada. Informações organizadas. Decisões mais eficientes.**
 
 A **Adgestion** é uma plataforma web de gestão corporativa desenvolvida para centralizar o acompanhamento de unidades, documentos, tarefas e indicadores em um único painel.
 
-O projeto busca simular uma aplicação SaaS voltada para diferentes empresas, aplicando boas práticas de desenvolvimento Front-End, Arquitetura de Software e Experiência do usuário(UX/IU).
+O projeto busca simular uma aplicação SaaS voltada para diferentes empresas, aplicando boas práticas de desenvolvimento Front-End, Arquitetura de Software e Experiência do usuário(UX/UI).
 
 ---
 
 # 🎯 Objetivos
 
-- Centralizar informações de diferentes unidades empresarias.
+- Centralizar informações de diferentes unidades empresariais.
 - Facilitar o acompanhamento de documentos e suas respectivas validades.
 - Organizar tarefas, prazos e estados de execução.
 - Apresentar indicadores gerais em um dashboard.
@@ -25,12 +25,13 @@ A plataforma foi concebida para atender **diferentes empresas**, independentemen
 
 # 🧩 Funcionalidades
 
-- **Login:** Autenticação e validação de formularios.
+- **Login:** Autenticação e validação de formulários.
 - **Dashboard:** Visão geral de unidades, documentos e tarefas pendentes.
-- **Gestão de Unidades:** Listagem, pesquisa, filtros e detalhamento de uniades.
+- **Gestão de Unidades:** Listagem, pesquisa, filtros e detalhamento de unidades.
 - **Documentos:** Acompanhamento de validade e identificação de vencimentos.
 - **Tarefas:** Controle de atividades, prazos e status.
 - **Indicadores Dinâmicos:** Atualização das informações realizadas no sistema.
+- **Modo escuro:** Alterne pelo botão de lua/sol no cabeçalho do dashboard; a preferência fica salva no navegador.
 
 ---
 
@@ -42,6 +43,7 @@ Motiron/
 ├── public/       # Arquivos estáticos
 ├── src/          # Código-fonte da aplicação
 ├── docs/         # Documentação do projeto
+├── tests/        # Verificações isoladas das regras e contratos
 ├── .env.example  # Exemplo de configuração
 └── README.md     # Documentação principal
 ```
@@ -57,7 +59,7 @@ Motiron/
 | **TypeScript**  |  Tipagem e organização do código  |
 | **JavaScript**  |  Implementação de funcionalidades |
 | HTML5  |  Estrutura das páginas  |
-| CSS3  |  Estelização e responsividade  |
+| CSS3  |  Estilização e responsividade  |
 
 ---
 
@@ -67,7 +69,7 @@ Motiron/
 
 - Next.js, React e React DOM - **Framework e Interface.**
 - Prisma, Prisma Client e @prisma/adapter-better-sqlite3 - **Banco de dados SQLite.**
-- bcrypts - **Processamento seguro de senhas.**
+- bcryptjs - **Processamento seguro de senhas.**
 - Jose - **Operadores de tokens.**
 - Zod - **Validação de dados.**
 
@@ -87,7 +89,7 @@ Motiron/
 > git clone https://github.com/brudev02/Motiron_Squad4_RiseUp_FICR.git
 
 #### Acessar a pasta do projeto
-> cd Motiron_Squard4_RiseUp_FICR
+> cd Motiron_Squad4_RiseUp_FICR
 
 #### Instalar as dependências
 > npm install
@@ -95,7 +97,8 @@ Motiron/
 #### Configurar o ambiente
 > copie `.env.example` para `.env` e defina `JWT_SECRET` (string aleatória com no mínimo 32 caracteres)
 
-#### Criar o banco de dados local (SQLite)
+#### Criar ou atualizar o banco de dados local (SQLite)
+> Faça backup do banco existente antes de atualizar.
 > npm run db:push
 
 #### Iniciar o ambiente de desenvolvimento
@@ -103,13 +106,31 @@ Motiron/
 
 Acesse `http://localhost:3000`, crie uma conta em **Começar agora** e entre pelo **Entrar**. O dashboard fica em `/dashboard` e só abre com sessão válida. Em **Configurações** é possível carregar (e remover) dados de exemplo.
 
-Verificações: `npm run lint` e `npm run build`.
+Verificações: `npm run lint`, `npm run build`, `node tests/regras-negocio.cjs` e `node tests/entregas-obrigatorias.cjs`.
+
+### Arquitetura
+
+App Router (Next.js) com páginas de servidor para consultas e componentes React para a interface. Rotas REST autenticadas validam os dados com Zod e usam Prisma/SQLite. A sessão JWT é conferida no servidor; os registros são isolados por usuário. Após operações CRUD, `revalidatePath` e `router.refresh()` atualizam os dados sem F5.
+
+#### Organização e responsabilidades
+
+- `src/app/`: páginas, layouts e rotas de API do Next.js.
+- `src/components/auth/`, `landing/`, `dashboard/` e `ui/`: componentes por contexto e componentes reutilizáveis.
+- `src/components/dashboard/documentos/`: resumo, tabela e formulários, hooks de listagem e gestão, validação de seleção de PDF e cliente HTTP. `DashboardDocumentsNova.tsx` coordena esses elementos sem concentrar toda a implementação.
+- `src/lib/`: sessão, validação, regras de negócio e acesso aos dados; `src/lib/dashboard/` concentra os serviços de gestão.
+- `tests/`: testes isolados. Para o fluxo de documentos, execute também `node tests/documentos-interface.cjs`.
+
+A reorganização da Etapa 9 aplica principalmente responsabilidade única e interfaces pequenas, aproveitando os serviços e componentes já compartilhados. Não altera os contratos das APIs nem requer migração do banco.
+
+### Histórico de desenvolvimento
+
+Consulte [RELATORIO-ALTERACOES.md](RELATORIO-ALTERACOES.md) para a linha do tempo, decisões técnicas, cobertura de requisitos e validações pendentes. A recuperação de senha sem sessão ainda não está disponível; usuários autenticados podem alterar a senha nas Configurações com confirmação da senha atual.
 
 ---
 
 # Status do Projeto
 
-## ✅ Concluído
+## Funcionalidades implementadas — validação final pendente
 
 O Adgestion foi desenvolvido em equipe, em parceria com a Motiron e a FICR, como uma solução web voltada à gestão corporativa centralizada.
 
@@ -128,3 +149,7 @@ Conheça os integrantes responsáveis pelo desenvolvimento do projeto:
 |  José Carlos  |  [@JCcarlos-dev](https://github.com/JCcarlos-dev)  |
 |  Kauã César  |  [@DonKaua](https://github.com/DonKaua)  |
 |  Raquel vitoria  |  [@Raquelvitoriaa](https://github.com/Raquelvitoriaa)  |
+
+### Proxy e banco local
+
+O `src/proxy.ts` (Next.js 16) intercepta as páginas de `/dashboard` também em localhost e verifica a assinatura e a validade do JWT antes de renderizar a rota. A confirmação da conta e a autorização continuam no servidor e nas APIs. Não exige servidor ou porta adicional. Banco relacional SQLite via Prisma (`DATABASE_URL=file:./dev.db` por padrão), sem alterações de schema nesta etapa.

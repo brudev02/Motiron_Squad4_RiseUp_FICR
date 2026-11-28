@@ -37,12 +37,12 @@ export const documentoSchema = z.object({
   responsavel: texto("Responsável"),
   // "" = sem unidade vinculada
   unidadeId: z.string().nullable().transform(v => v?.trim() || null),
-  vencimento: dataOpcional,
+  vencimento: z.string({ error: "Informe a data de validade." }).trim().refine(dataValida, "Informe uma data de validade válida."),
   emAnalise: z.boolean().default(false),
 });
 
 export const tarefaSchema = z.object({
-  unidadeId: z.string().trim().nullable().optional().transform(v => v || null),
+  unidadeId: z.string({ error: "Selecione uma unidade ativa." }).trim().min(1, "Selecione uma unidade ativa."),
   confirmarConclusao: z.boolean().default(false),
   titulo: texto("Título da tarefa", 150),
   responsavel: texto("Responsável"),

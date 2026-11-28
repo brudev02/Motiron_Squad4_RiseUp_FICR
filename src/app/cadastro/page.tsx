@@ -18,7 +18,7 @@ export default function CadastroPage() {
 
           <SeletorPerfil />
 
-          <p className="mt-3 text-center text-xs text-white/70">
+          <p className="mt-3 text-center text-xs text-white/85">
             Já tem uma conta?{" "}
             <Link href="/login" className="text-white hover:underline">
               Entrar

@@ -42,13 +42,13 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
           type="button"
           aria-label="Fechar menu"
           onClick={onFechar}
-          className="fixed inset-0 z-30 bg-escuro/60 lg:hidden"
+          className="fixed inset-0 z-30 bg-ui-overlay lg:hidden"
         />
       )}
 
       <aside
         aria-label="Menu principal"
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-7 bg-escuro px-4 py-6 text-white transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0 lg:visible ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-7 bg-ui-sidebar px-4 py-6 text-ui-sidebar-texto transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0 lg:visible ${
           aberto ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
@@ -57,14 +57,14 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
           onClick={onFechar}
           className="flex items-center gap-3 px-2"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-campo text-lg font-bold text-escuro">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-campo text-lg font-bold text-ui-sidebar-ink">
             A
           </span>
           <span>
             <strong className="block text-lg font-semibold leading-tight text-campo">
               Adgestion
             </strong>
-            <small className="text-[10px] uppercase tracking-wider text-white/50">
+            <small className="text-[10px] uppercase tracking-wider text-ui-sidebar-secundario">
               Gestão corporativa
             </small>
           </span>
@@ -73,7 +73,7 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
         <nav className="flex flex-1 flex-col gap-6 overflow-y-auto">
           {GRUPOS_MENU.map((grupo) => (
             <div key={grupo.id}>
-              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+              <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-ui-sidebar-secundario">
                 {grupo.titulo}
               </p>
               <ul className="flex flex-col gap-1">
@@ -88,8 +88,8 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
                         aria-current={selecionado ? "page" : undefined}
                         className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-campo ${
                           selecionado
-                            ? "bg-destaque text-white"
-                            : "text-white/70 hover:bg-white/10 hover:text-white"
+                            ? "bg-destaque text-ui-sidebar-ink"
+                            : "text-ui-sidebar-secundario hover:bg-white/10 hover:text-ui-sidebar-texto"
                         }`}
                       >
                         <Icone nome={item.icone} className="h-[18px] w-[18px]" />
@@ -105,12 +105,12 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
 
         <div className="border-t border-white/10 pt-4">
           <div className="flex items-center gap-3 px-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destaque text-xs font-semibold">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destaque text-xs font-semibold text-ui-sidebar-avatar">
               {iniciais(usuario.nome)}
             </span>
             <span className="min-w-0 flex-1 text-xs leading-tight">
               <strong className="block truncate font-medium">{usuario.nome}</strong>
-              <span className="text-white/50">{nomePerfil[usuario.perfil]}</span>
+              <span className="text-ui-sidebar-secundario">{nomePerfil[usuario.perfil]}</span>
             </span>
           </div>
 
@@ -118,7 +118,7 @@ export function DashboardSidebar({ usuario, aberto, onFechar }: Props) {
             type="button"
             onClick={sair}
             disabled={saindo}
-            className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 transition hover:bg-white/10 hover:text-white disabled:opacity-60"
+            className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ui-sidebar-secundario transition hover:bg-white/10 hover:text-ui-sidebar-texto disabled:opacity-60"
           >
             <Icone nome="sair" className="h-[18px] w-[18px]" />
             {saindo ? "Saindo..." : "Sair"}

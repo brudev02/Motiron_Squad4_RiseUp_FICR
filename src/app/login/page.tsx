@@ -32,7 +32,7 @@ export default async function LoginPage({
 
           <FormLogin aviso={aviso} />
 
-          <p className="mt-3 text-center text-xs text-white/70">
+          <p className="mt-3 text-center text-xs text-white/85">
             Ainda não tem uma conta?{" "}
             <Link href="/cadastro" className="text-white hover:underline">
               Criar conta
