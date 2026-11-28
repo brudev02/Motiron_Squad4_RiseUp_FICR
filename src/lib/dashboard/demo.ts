@@ -1,3 +1,5 @@
+import { transacaoDashboard } from "./transacao";
+import { excluirArquivoDocumento } from "@/lib/arquivos-documentos";
 import { prisma } from "@/lib/prisma";
 import { erroGeral } from "@/lib/api";
 import { registrarAtividade } from "./atividades";
@@ -96,15 +98,17 @@ export async function carregarDadosExemplo(usuarioId: string): Promise<void> {
 }
 
 export async function removerDadosExemplo(usuarioId: string): Promise<void> {
-  // Documentos primeiro; unidades de exemplo depois. Registros criados pela
-  // própria pessoa nunca são apagados (demo=false).
-  await prisma.$transaction([
-    prisma.documento.deleteMany({ where: { usuarioId, demo: true } }),
-    prisma.tarefa.deleteMany({ where: { usuarioId, demo: true } }),
-    prisma.unidade.deleteMany({ where: { usuarioId, demo: true, documentos: { none: { demo: false } }, tarefas: { none: { demo: false } } } }),
-  ]);
-
-  await registrarAtividade(usuarioId, "sistema", "Dados de exemplo removidos");
+  // Exceção explícita de limpeza: somente dados fictícios desta conta.
+  const chaves = await transacaoDashboard(async (tx) => {
+    const documentos = await tx.documento.findMany({ where: { usuarioId, demo: true }, select: { arquivoChave: true } });
+    await tx.documento.deleteMany({ where: { usuarioId, demo: true } });
+    await tx.tarefa.deleteMany({ where: { usuarioId, demo: true } });
+    // Nenhum vínculo remanescente pode ser alterado por ON DELETE SET NULL.
+    await tx.unidade.deleteMany({ where: { usuarioId, demo: true, documentos: { none: {} }, tarefas: { none: {} } } });
+    await registrarAtividade(usuarioId, "sistema", "Dados de exemplo removidos", tx);
+    return documentos.map(d => d.arquivoChave);
+  });
+  for (const chave of chaves) await excluirArquivoDocumento(chave);
 }
 
 /** A conta possui registros de exemplo carregados? (define o botão em Configurações) */

@@ -19,7 +19,7 @@ export function Hero() {
           <span className="text-campo">em um só lugar</span>
         </h1>
 
-        <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/70">
+        <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/85">
           Conecte unidades, organize documentos e acompanhe tarefas em uma única
           plataforma. Menos processos dispersos, mais clareza para sua equipe.
         </p>
@@ -27,7 +27,7 @@ export function Hero() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/cadastro"
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-destaque px-6 text-sm font-medium text-white transition hover:brightness-110"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-destaque px-6 text-sm font-medium text-escuro transition hover:brightness-110"
           >
             Começar agora
             <Icone nome="seta" />
@@ -40,7 +40,7 @@ export function Hero() {
           </a>
         </div>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/60">
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/85">
           {garantias.map((g) => (
             <li key={g} className="flex items-center gap-1.5">
               <Icone nome="check" className="h-3.5 w-3.5 text-destaque" />
@@ -52,7 +52,7 @@ export function Hero() {
 
       <div className="mx-auto mt-14 max-w-5xl">
         <MockupDashboard />
-        <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-white/50">
+        <p className="mt-4 flex items-center justify-center gap-2 text-[11px] text-white/85">
           <Icone nome="escudo" className="h-3.5 w-3.5" />
           Uma visão integrada. Todas as frentes da operação.
         </p>

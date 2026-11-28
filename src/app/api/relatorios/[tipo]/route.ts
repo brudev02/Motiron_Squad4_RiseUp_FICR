@@ -33,9 +33,10 @@ async function montar(tipo: string, usuarioId: string) {
     case "tarefas": {
       const itens = await listarTarefas(usuarioId);
       return gerarCsv(
-        ["Tarefa", "Responsável", "Prazo", "Prioridade", "Status", "Atrasada"],
+        ["Tarefa", "Unidade", "Responsável", "Prazo", "Prioridade", "Status", "Atrasada"],
         itens.map((t) => [
           t.titulo,
+          t.unidadeNome ?? "Regularizar unidade",
           t.responsavel,
           formatarData(t.prazo),
           t.prioridade,

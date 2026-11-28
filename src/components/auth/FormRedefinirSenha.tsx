@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { Campo } from "@/components/ui/Campo";
 import { BotaoPrincipal } from "@/components/ui/BotaoPrincipal";
-import { enviarJson, primeiraMensagem } from "@/lib/http";
+import { alterarSenhaSchema } from "@/lib/validacao/auth";
+import { errosPorCampo } from "@/lib/validacao/dashboard";
+import { enviarJson, primeiraMensagem, errosDeCampo } from "@/lib/http";
 
 export function FormRedefinirSenha() {
   const [erro, setErro] = useState("");
+  const [erros, setErros] = useState<Record<string, string>>({});
   const [sucesso, setSucesso] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
@@ -16,11 +19,19 @@ export function FormRedefinirSenha() {
 
     setErro("");
     setSucesso(false);
-    setCarregando(true);
+    setErros({});
 
     const formulario = evento.currentTarget;
     const dados = Object.fromEntries(new FormData(formulario));
-    const resposta = await enviarJson("/api/redefinir-senha", "POST", dados);
+    const validacao = alterarSenhaSchema.safeParse(dados);
+    if (!validacao.success) {
+      const campos = errosPorCampo(validacao.error.issues);
+      setErros(Object.fromEntries(Object.entries(campos).map(([chave, mensagens]) => [chave, mensagens[0]])));
+      if (campos.geral) setErro(campos.geral[0] ?? "Confira os dados informados.");
+      return;
+    }
+    setCarregando(true);
+    const resposta = await enviarJson("/api/redefinir-senha", "POST", validacao.data);
 
     setCarregando(false);
 
@@ -30,6 +41,9 @@ export function FormRedefinirSenha() {
       return;
     }
 
+    const campos = errosDeCampo(resposta.json);
+    setErros(campos);
+    if (!resposta.falhaDeRede && Object.keys(campos).length > 0 && !campos.geral) return;
     setErro(
       resposta.falhaDeRede
         ? "Não foi possível conectar ao servidor. Tente novamente."
@@ -38,19 +52,19 @@ export function FormRedefinirSenha() {
   }
 
   return (
-    <form onSubmit={enviar} className="flex w-full flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex w-full flex-col gap-3">
       <Campo
-        rotulo="E-mail cadastrado"
-        type="email"
-        name="email"
-        placeholder="Digite o e-mail da sua conta"
-        autoComplete="email"
+        rotulo="Senha atual"
+        senha
+        name="senhaAtual" erro={erros.senhaAtual}
+        placeholder="Digite sua senha atual"
+        autoComplete="current-password"
         required
       />
       <Campo
         rotulo="Nova senha"
         senha
-        name="novaSenha"
+        name="novaSenha" erro={erros.novaSenha}
         placeholder="Digite a nova senha"
         autoComplete="new-password"
         required
@@ -58,7 +72,7 @@ export function FormRedefinirSenha() {
       <Campo
         rotulo="Confirmar nova senha"
         senha
-        name="confirmarNovaSenha"
+        name="confirmarNovaSenha" erro={erros.confirmarNovaSenha}
         placeholder="Repita a nova senha"
         autoComplete="new-password"
         required
@@ -72,7 +86,7 @@ export function FormRedefinirSenha() {
 
       {sucesso && (
         <p role="status" className="text-sm text-green-300">
-          Senha redefinida com sucesso. Você já pode entrar com a nova senha.
+          Senha alterada com sucesso. Use a nova senha no próximo login.
         </p>
       )}
 

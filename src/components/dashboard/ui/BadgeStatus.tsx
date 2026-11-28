@@ -6,29 +6,32 @@ import type {
   StatusTarefa,
 } from "@/lib/dashboard/tipos";
 
-export type TomStatus = "ok" | "aviso" | "perigo" | "neutro" | "info";
+export type TomStatus = "ok" | "aviso" | "perigo" | "neutro" | "info" | "inativa" | "pendente";
 
 const classes: Record<TomStatus, string> = {
-  ok: "bg-ok-fundo text-ok",
-  aviso: "bg-aviso-fundo text-aviso",
-  perigo: "bg-perigo-fundo text-perigo",
-  neutro: "bg-escuro/5 text-escuro/60",
-  info: "bg-campo/40 text-painel",
+  ok: "bg-ui-ok-fundo text-ui-ok",
+  aviso: "bg-ui-aviso-fundo text-ui-aviso",
+  perigo: "bg-ui-perigo-fundo text-ui-perigo",
+  neutro: "bg-ui-hover text-ui-secundario",
+  info: "bg-ui-info-fundo text-ui-info",
+  inativa: "bg-ui-inativa-fundo text-ui-inativa",
+  pendente: "bg-ui-pendente-fundo text-ui-pendente",
 };
 
 export const tomDocumento: Record<SituacaoDocumento, TomStatus> = {
   Vigente: "ok",
   "A vencer": "aviso",
   Vencido: "perigo",
+  "Sem validade": "neutro",
 };
 
 export const tomUnidade: Record<SituacaoUnidade, TomStatus> = {
   Ativa: "ok",
-  Inativa: "neutro",
+  Inativa: "inativa",
 };
 
 export const tomStatusTarefa: Record<StatusTarefa, TomStatus> = {
-  Pendente: "neutro",
+  Pendente: "pendente",
   "Em andamento": "info",
   Concluída: "ok",
 };

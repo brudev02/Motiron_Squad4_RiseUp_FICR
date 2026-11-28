@@ -1,4 +1,4 @@
-import { diasEntre } from "./datas";
+import { diasEntre, dataValida } from "./datas";
 import {
   JANELA_VENCIMENTO_DIAS,
   type SituacaoDocumento,
@@ -7,14 +7,14 @@ import {
 
 /**
  * Situação de um documento.
- * - Sem validade informada o documento é considerado "Vigente".
+ * - Sem validade informada ou inválida: registro a regularizar.
  * - Com validade: vencido (data passada), a vencer (até 15 dias) ou vigente.
  */
 export function situacaoDocumento(
   vencimento: string | null,
   hoje: string
 ): SituacaoDocumento {
-  if (!vencimento) return "Vigente";
+  if (!vencimento || !dataValida(vencimento)) return "Sem validade";
 
   const dias = diasEntre(hoje, vencimento);
 

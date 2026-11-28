@@ -56,7 +56,7 @@ export function CampoBusca({ placeholder, className = "" }: CampoBuscaProps) {
     <div className={`relative ${className}`}>
       <Icone
         nome="busca"
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-escuro/40"
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ui-secundario"
       />
       <input
         type="search"

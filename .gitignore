@@ -46,3 +46,7 @@ CLAUDE.md
 *.db
 *.db-journal
 !.env.example
+
+*.db-wal
+*.db-shm
+/private_uploads/

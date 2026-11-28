@@ -31,7 +31,7 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">Visão de atividades</h2>
-            <p className="mt-1 text-[11px] text-escuro/50">
+            <p className="mt-1 text-[11px] text-ui-secundario">
               Tarefas por mês (pelo prazo)
             </p>
           </div>
@@ -39,7 +39,7 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
             value={periodo}
             onChange={(evento) => setPeriodo(evento.target.value as Periodo)}
             aria-label="Período do gráfico"
-            className="h-9 rounded-lg border border-escuro/15 bg-white px-2 text-xs text-escuro outline-none focus:border-destaque focus:ring-2 focus:ring-destaque/30"
+            className="h-9 rounded-lg border border-ui-borda-controle bg-ui-campo px-2 text-xs text-ui-texto outline-none focus:border-destaque focus:ring-2 focus:ring-destaque/30"
           >
             <option value="6m">Últimos 6 meses</option>
             <option value="ano">Este ano</option>
@@ -47,7 +47,7 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
         </div>
 
         {semTarefas ? (
-          <p className="flex h-48 items-center justify-center rounded-xl bg-escuro/[0.03] px-6 text-center text-xs text-escuro/60">
+          <p className="flex h-48 items-center justify-center rounded-xl bg-ui-suave px-6 text-center text-xs text-ui-secundario">
             Ainda não há tarefas neste período. Cadastre tarefas com prazo para
             acompanhar a evolução aqui.
           </p>
@@ -55,12 +55,12 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
           <BarrasAtividade pontos={pontos} />
         )}
 
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-escuro/60">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-ui-secundario">
           <span className="flex items-center gap-1.5">
-            <i className="h-2 w-2 rounded-sm bg-painel" /> Concluídas
+            <i className="h-2 w-2 rounded-sm bg-ui-grafico-concluido" /> Concluídas
           </span>
           <span className="flex items-center gap-1.5">
-            <i className="h-2 w-2 rounded-sm bg-campo" /> Em aberto
+            <i className="h-2 w-2 rounded-sm bg-ui-grafico-aberto" /> Em aberto
           </span>
         </div>
       </section>
@@ -69,11 +69,11 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">Status dos documentos</h2>
-            <p className="mt-1 text-[11px] text-escuro/50">Distribuição por situação</p>
+            <p className="mt-1 text-[11px] text-ui-secundario">Distribuição por situação</p>
           </div>
           <Link
             href="/dashboard/documentos-nova"
-            className="text-[11px] font-semibold text-painel hover:underline"
+            className="text-[11px] font-semibold text-ui-link hover:underline"
           >
             Ver documentos
           </Link>
@@ -84,17 +84,17 @@ export function DashboardCharts({ atividade6m, atividadeAno, distribuicao }: Pro
 
           <ul className="grid min-w-36 gap-3">
             {distribuicao.map((fatia) => (
-              <li key={fatia.rotulo} className="flex items-center gap-2 text-xs text-escuro/60">
+              <li key={fatia.rotulo} className="flex items-center gap-2 text-xs text-ui-secundario">
                 <i className={`h-2.5 w-2.5 rounded-sm ${COR_SITUACAO[fatia.rotulo].ponto}`} />
                 {fatia.rotulo}
-                <b className="ml-auto pl-4 text-escuro">{fatia.valor}</b>
+                <b className="ml-auto pl-4 text-ui-texto">{fatia.valor}</b>
               </li>
             ))}
           </ul>
         </div>
 
         {totalDocumentos === 0 && (
-          <p className="mt-3 text-center text-[11px] text-escuro/50">
+          <p className="mt-3 text-center text-[11px] text-ui-secundario">
             Nenhum documento cadastrado ainda.
           </p>
         )}

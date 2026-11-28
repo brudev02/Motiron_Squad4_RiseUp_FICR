@@ -22,6 +22,8 @@ import { CampoForm } from "./ui/CampoForm";
 import { ConfirmarAcao } from "./ui/ConfirmarAcao";
 import { FormularioRegistro } from "./ui/FormularioRegistro";
 import { Modal } from "./ui/Modal";
+import { useToast } from "./ui/Toast";
+import { Paginacao, usePaginacao } from "./ui/Paginacao";
 
 type UnidadeOpcao = {
   id: string;
@@ -39,6 +41,7 @@ type Props = {
 // atrasadas, pesquisa, filtro por status e atalho para concluir.
 export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
   const { busca } = useBusca();
+  const { notificar } = useToast();
   const edicao = useEdicao<TarefaDTO>("/dashboard/tarefas", abrirNovo);
   const { salvar, excluir, ocupado } = useRecurso("/api/tarefas", {
     criado: "Tarefa criada com sucesso.",
@@ -62,6 +65,8 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
     [tarefas, status, busca]
   );
 
+  const paginacao = usePaginacao(visiveis, JSON.stringify([status, busca]));
+
   const editando = edicao.alvo && edicao.alvo !== "novo" ? edicao.alvo : null;
 
   // Apenas unidades ativas podem receber tarefas.
@@ -75,9 +80,10 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
     setParaExcluir(null);
   }
 
-  function concluir(tarefa: TarefaDTO) {
+  async function concluir(tarefa: TarefaDTO) {
+    if (!tarefa.unidadeId) { notificar("Vincule a tarefa a uma unidade ativa antes de concluir.", "erro"); return; }
     if (tarefa.somenteLeitura || !window.confirm("Confirma a conclusão desta tarefa?")) return;
-    return salvar(tarefa.id, {
+    const resultado = await salvar(tarefa.id, {
       titulo: tarefa.titulo,
       responsavel: tarefa.responsavel,
       unidadeId: tarefa.unidadeId ?? "",
@@ -86,6 +92,7 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
       prioridade: tarefa.prioridade,
       status: "Concluída",
     });
+    if (!resultado.ok) notificar(resultado.mensagem, "erro");
   }
 
   return (
@@ -136,9 +143,11 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
         ) : visiveis.length === 0 ? (
           <EstadoVazio titulo="Nada encontrado" texto="Nenhuma tarefa corresponde à pesquisa ou ao filtro escolhido." />
         ) : (
+          <>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de tarefas">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-escuro/10">
+              <tr className="border-b border-ui-borda">
                 <th className={TH}>Tarefa</th>
                 <th className={TH}>Unidade</th>
                 <th className={TH}>Responsável</th>
@@ -148,16 +157,16 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
                 <th className={`${TH} text-right`}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-escuro/5">
-              {visiveis.map((t) => (
+            <tbody className="divide-y divide-ui-divisor">
+              {paginacao.itens.map((t) => (
                 <tr key={t.id}>
                   <td className={`${TD} font-medium`}>
                     {t.titulo}
                     {t.demo && <SeloExemplo />}
                   </td>
-                  <td className={TD}>{t.unidadeNome ?? "Sem unidade"}</td>
+                  <td className={TD}>{t.unidadeNome ?? "Regularizar unidade"}</td>
                   <td className={TD}>{t.responsavel}</td>
-                  <td className={`${TD} whitespace-nowrap ${t.atrasada ? "font-semibold text-perigo" : ""}`}>
+                  <td className={`${TD} whitespace-nowrap ${t.atrasada ? "font-semibold text-ui-perigo" : ""}`}>
                     {formatarData(t.prazo)}
                     {t.atrasada && <span className="ml-1 text-[10px]">(atrasada)</span>}
                   </td>
@@ -180,7 +189,7 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
                             disabled={ocupado}
                             aria-label={`Concluir ${t.titulo}`}
                             title="Marcar como concluída"
-                            className={`${BOTAO_ICONE} hover:bg-ok-fundo hover:text-ok`}
+                            className={`${BOTAO_ICONE} hover:bg-ui-ok-fundo hover:text-ui-ok`}
                           >
                             <Icone nome="check" className="h-4 w-4" />
                           </button>
@@ -192,6 +201,9 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
               ))}
             </tbody>
           </table>
+          </div>
+          <Paginacao rotulo="tarefas" {...paginacao} />
+          </>
         )}
       </section>
 
@@ -227,8 +239,8 @@ export function DashboardTasks({ tarefas, unidades, abrirNovo }: Props) {
                 <input name="titulo" defaultValue={editando?.titulo} className={CONTROLE} autoFocus />
               </CampoForm>
               <CampoForm rotulo="Unidade" erro={erros.unidadeId}>
-                <select name="unidadeId" defaultValue={editando?.unidadeId ?? ""} className={CONTROLE}>
-                  <option value="">Sem unidade vinculada</option>
+                <select required name="unidadeId" defaultValue={editando?.unidadeId ?? ""} className={CONTROLE}>
+                  <option value="" disabled>Selecione uma unidade ativa</option>
                   {unidadesDisponiveis.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.nome}

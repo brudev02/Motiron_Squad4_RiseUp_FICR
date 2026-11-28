@@ -24,8 +24,8 @@ const Contexto = createContext<ContextoToast | null>(null);
 const DURACAO_MS = 4000;
 
 const aparencia: Record<TipoToast, { classes: string; icone: NomeIcone }> = {
-  sucesso: { classes: "bg-painel text-white", icone: "checkCirculo" },
-  erro: { classes: "bg-perigo text-white", icone: "alerta" },
+  sucesso: { classes: "bg-ui-primario text-ui-sobre-primario", icone: "checkCirculo" },
+  erro: { classes: "bg-ui-perigo text-ui-sobre-perigo", icone: "alerta" },
   info: { classes: "bg-escuro text-white", icone: "info" },
 };
 

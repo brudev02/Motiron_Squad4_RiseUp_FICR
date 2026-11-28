@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Icone } from "@/components/ui/Icones";
@@ -103,10 +104,10 @@ export function DashboardSettings({ usuario, temDadosExemplo }: Props) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoForm rotulo="E-mail" dica="O e-mail não pode ser alterado.">
-                <input value={usuario.email} readOnly disabled className={`${CONTROLE} bg-escuro/5`} />
+                <input value={usuario.email} readOnly disabled className={`${CONTROLE} bg-ui-hover`} />
               </CampoForm>
               <CampoForm rotulo="Perfil">
-                <input value={nomePerfil[usuario.perfil]} readOnly disabled className={`${CONTROLE} bg-escuro/5`} />
+                <input value={nomePerfil[usuario.perfil]} readOnly disabled className={`${CONTROLE} bg-ui-hover`} />
               </CampoForm>
             </div>
 
@@ -116,11 +117,12 @@ export function DashboardSettings({ usuario, temDadosExemplo }: Props) {
               </button>
             </div>
           </form>
+          <Link href="/redefinir-senha" className={`${BOTAO_SECUNDARIO} mt-4`}>Alterar senha</Link>
         </section>
 
         <section className={`${CARTAO} p-5`}>
           <h2 className="text-sm font-semibold">Dados de exemplo</h2>
-          <p className="mt-1 text-xs text-escuro/60">
+          <p className="mt-1 text-xs text-ui-secundario">
             Sua conta começa vazia. Para conhecer o painel, você pode carregar
             unidades, documentos e tarefas de exemplo (marcados com o selo
             “Exemplo”) e removê-los quando quiser. Os registros que você mesmo
@@ -152,7 +154,7 @@ export function DashboardSettings({ usuario, temDadosExemplo }: Props) {
 
         <section className={`${CARTAO} p-5`}>
           <h2 className="text-sm font-semibold">Sessão</h2>
-          <p className="mt-1 text-xs text-escuro/60">Encerre o acesso a este navegador.</p>
+          <p className="mt-1 text-xs text-ui-secundario">Encerre o acesso a este navegador.</p>
           <div className="mt-4">
             <button type="button" onClick={sair} disabled={saindo} className={BOTAO_PERIGO}>
               <Icone nome="sair" /> {saindo ? "Saindo..." : "Sair da conta"}

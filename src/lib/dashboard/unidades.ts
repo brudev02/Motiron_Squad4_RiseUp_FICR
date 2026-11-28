@@ -1,3 +1,4 @@
+import { transacaoDashboard } from "./transacao";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { erroGeral } from "@/lib/api";
@@ -48,13 +49,15 @@ export async function criarUnidade(
   usuarioId: string,
   dados: UnidadeEntrada
 ): Promise<UnidadeDTO> {
-  const linha = await prisma.unidade.create({
-    data: { ...dados, usuarioId },
-    include: contarDocumentos,
-  });
+  return transacaoDashboard(async (tx) => {
+    const linha = await tx.unidade.create({
+      data: { ...dados, usuarioId },
+      include: contarDocumentos,
+    });
 
-  await registrarAtividade(usuarioId, "unidade", `Unidade “${linha.nome}” cadastrada`);
-  return paraDTO(linha);
+    await registrarAtividade(usuarioId, "unidade", `Unidade “${linha.nome}” cadastrada`, tx);
+    return paraDTO(linha);
+  });
 }
 
 export async function atualizarUnidade(
@@ -62,37 +65,41 @@ export async function atualizarUnidade(
   id: string,
   dados: UnidadeEntrada
 ): Promise<UnidadeDTO> {
-  const existente = await prisma.unidade.findFirst({
-    where: { id, usuarioId },
-    select: { id: true },
-  });
-  if (!existente) throw erroGeral(404, "Unidade não encontrada.");
+  return transacaoDashboard(async (tx) => {
+    const existente = await tx.unidade.findFirst({
+      where: { id, usuarioId },
+      select: { id: true },
+    });
+    if (!existente) throw erroGeral(404, "Unidade não encontrada.");
 
-  const linha = await prisma.unidade.update({
-    where: { id },
-    data: dados,
-    include: contarDocumentos,
-  });
+    const linha = await tx.unidade.update({
+      where: { id },
+      data: dados,
+      include: contarDocumentos,
+    });
 
-  await registrarAtividade(usuarioId, "unidade", `Unidade “${linha.nome}” atualizada`);
-  return paraDTO(linha);
+    await registrarAtividade(usuarioId, "unidade", `Unidade “${linha.nome}” atualizada`, tx);
+    return paraDTO(linha);
+  });
 }
 
 export async function removerUnidade(usuarioId: string, id: string): Promise<void> {
-  const existente = await prisma.unidade.findFirst({
-    where: { id, usuarioId },
-    select: { nome: true, situacao: true, _count: { select: { documentos: true, tarefas: true } } },
+  return transacaoDashboard(async (tx) => {
+    const existente = await tx.unidade.findFirst({
+      where: { id, usuarioId },
+      select: { nome: true, situacao: true, _count: { select: { documentos: true, tarefas: true } } },
+    });
+    if (!existente) throw erroGeral(404, "Unidade não encontrada.");
+
+    if (existente.situacao === "Inativa" && (existente._count.documentos || existente._count.tarefas)) {
+      throw erroGeral(409, "Reative a unidade antes de excluir registros vinculados.");
+    }
+
+    if (existente._count.tarefas) throw erroGeral(409, "Transfira ou exclua as tarefas vinculadas antes de excluir a unidade.");
+    // Documentos podem permanecer sem unidade (onDelete: SetNull).
+    await tx.unidade.delete({ where: { id } });
+    await registrarAtividade(usuarioId, "unidade", `Unidade “${existente.nome}” excluída`, tx);
   });
-  if (!existente) throw erroGeral(404, "Unidade não encontrada.");
-
-  if (existente.situacao === "Inativa" && (existente._count.documentos || existente._count.tarefas)) {
-    throw erroGeral(409, "Reative a unidade antes de excluir registros vinculados.");
-  }
-
-  // Documentos e tarefas vinculados continuam existindo, apenas sem unidade
-  // (onDelete: SetNull no schema).
-  await prisma.unidade.delete({ where: { id } });
-  await registrarAtividade(usuarioId, "unidade", `Unidade “${existente.nome}” excluída`);
 }
 /** Busca uma unidade da conta; devolve null se não existir ou for de outra conta. */
 export const buscarUnidade = cache(

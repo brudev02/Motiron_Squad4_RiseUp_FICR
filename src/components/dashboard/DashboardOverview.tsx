@@ -32,13 +32,13 @@ export function DashboardOverview({
     <div className="grid gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-destaque">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-ui-link">
             {diaDaSemana()}, visão executiva
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">
             {saudacao()}, {primeiroNome}!
           </h1>
-          <p className="mt-1 text-xs text-escuro/60">
+          <p className="mt-1 text-xs text-ui-secundario">
             Acompanhe os principais indicadores da sua operação.
           </p>
         </div>

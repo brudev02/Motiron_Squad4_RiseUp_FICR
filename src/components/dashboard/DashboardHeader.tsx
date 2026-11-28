@@ -8,6 +8,7 @@ import type { Alerta, UsuarioSessao } from "@/lib/dashboard/tipos";
 import { BOTAO_ICONE } from "./estilos";
 import { iniciais, itemAtivo } from "./navegacao";
 import { CampoBusca } from "./ui/Busca";
+import { AlternarTema } from "./ui/AlternarTema";
 
 type Props = {
   usuario: UsuarioSessao;
@@ -36,20 +37,20 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
   }, [aberto]);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-escuro/10 bg-white px-4 sm:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-ui-borda bg-ui-superficie px-4 sm:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           onClick={onAbrirMenu}
           aria-label="Abrir menu"
-          className={`${BOTAO_ICONE} border border-escuro/15 lg:hidden`}
+          className={`${BOTAO_ICONE} border border-ui-borda-controle lg:hidden`}
         >
           <Icone nome="menu" />
         </button>
 
-        <p className="truncate text-xs text-escuro/50">
+        <p className="truncate text-xs text-ui-secundario">
           Workspace <span className="mx-1">/</span>
-          <b className="font-semibold text-escuro">{secao.nome}</b>
+          <b className="font-semibold text-ui-texto">{secao.nome}</b>
         </p>
       </div>
 
@@ -57,9 +58,11 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
         {secao.busca && (
           <CampoBusca
             placeholder="Buscar nesta página..."
-            className="hidden w-60 md:block"
+            className="hidden w-40 md:block xl:w-60"
           />
         )}
+
+        <AlternarTema />
 
         <div className="relative">
           <button
@@ -71,11 +74,11 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
                 : "Notificações"
             }
             aria-expanded={aberto}
-            className={`${BOTAO_ICONE} relative h-10 w-10 border border-escuro/15`}
+            className={`${BOTAO_ICONE} relative h-10 w-10 border border-ui-borda-controle`}
           >
             <Icone nome="sino" className="h-[18px] w-[18px]" />
             {alertas.length > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-perigo px-1 text-[9px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ui-perigo px-1 text-[9px] font-bold text-ui-sobre-perigo">
                 {alertas.length > 9 ? "9+" : alertas.length}
               </span>
             )}
@@ -89,30 +92,30 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
                 onClick={() => setAberto(false)}
                 className="fixed inset-0 z-30 cursor-default"
               />
-              <div className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-escuro/10 bg-white shadow-xl">
-                <p className="border-b border-escuro/10 px-4 py-3 text-xs font-semibold">
+              <div className="fixed right-4 top-[4.25rem] z-40 w-[min(22rem,calc(100vw-2rem))] sm:absolute sm:right-0 sm:top-12 overflow-hidden rounded-xl border border-ui-borda bg-ui-superficie shadow-xl">
+                <p className="border-b border-ui-borda px-4 py-3 text-xs font-semibold">
                   Notificações
                 </p>
 
                 {alertas.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-escuro/60">
+                  <p className="px-4 py-6 text-center text-xs text-ui-secundario">
                     Nada pendente por aqui. Documentos a vencer e tarefas
                     atrasadas aparecem neste painel.
                   </p>
                 ) : (
-                  <ul className="max-h-80 divide-y divide-escuro/5 overflow-y-auto">
+                  <ul className="max-h-80 divide-y divide-ui-divisor overflow-y-auto">
                     {alertas.slice(0, MAXIMO_EXIBIDO).map((alerta) => (
                       <li key={alerta.id}>
                         <Link
                           href={alerta.href}
                           onClick={() => setAberto(false)}
-                          className="flex items-start gap-3 px-4 py-3 hover:bg-escuro/5"
+                          className="flex items-start gap-3 px-4 py-3 hover:bg-ui-hover"
                         >
                           <span
                             className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                               alerta.gravidade === "perigo"
-                                ? "bg-perigo-fundo text-perigo"
-                                : "bg-aviso-fundo text-aviso"
+                                ? "bg-ui-perigo-fundo text-ui-perigo"
+                                : "bg-ui-aviso-fundo text-ui-aviso"
                             }`}
                           >
                             <Icone
@@ -124,7 +127,7 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
                             <strong className="block truncate font-medium">
                               {alerta.titulo}
                             </strong>
-                            <span className="text-escuro/60">{alerta.detalhe}</span>
+                            <span className="text-ui-secundario">{alerta.detalhe}</span>
                           </span>
                         </Link>
                       </li>
@@ -133,7 +136,7 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
                 )}
 
                 {alertas.length > MAXIMO_EXIBIDO && (
-                  <p className="border-t border-escuro/10 px-4 py-2 text-center text-[11px] text-escuro/50">
+                  <p className="border-t border-ui-borda px-4 py-2 text-center text-[11px] text-ui-secundario">
                     e mais {alertas.length - MAXIMO_EXIBIDO} item(ns)
                   </p>
                 )}
@@ -146,7 +149,7 @@ export function DashboardHeader({ usuario, alertas, onAbrirMenu }: Props) {
           href="/dashboard/configuracoes"
           aria-label="Minha conta e configurações"
           title={usuario.nome}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-painel text-xs font-semibold text-white transition hover:bg-escuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-ui-primario text-xs font-semibold text-ui-sobre-primario transition hover:bg-ui-primario-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
         >
           {iniciais(usuario.nome)}
         </Link>

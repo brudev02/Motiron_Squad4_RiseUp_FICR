@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { Paginacao, usePaginacao } from "./ui/Paginacao";
 import type { DocumentoDTO, TarefaDTO, UnidadeDTO } from "@/lib/dashboard/tipos";
 import { CARTAO, TD, TH } from "./estilos";
 import { BadgeStatus, tomPrioridade, tomStatusTarefa, tomUnidade } from "./ui/BadgeStatus";
@@ -24,9 +27,11 @@ function formatarData(iso: string | null): string {
 
 // Detalhe de uma unidade: dados, documentos e tarefas vinculados.
 export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
+  const pagDocs = usePaginacao(documentos, unidade.id);
+  const pagTarefas = usePaginacao(tarefas, unidade.id);
   const inativa = unidade.situacao === "Inativa";
   const pendentes = documentos.filter(
-    (d) => d.situacao === "A vencer" || d.situacao === "Vencido"
+    (d) => d.situacao !== "Vigente"
   ).length;
 
   return (
@@ -52,7 +57,7 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
       {inativa && (
         <p
           role="status"
-          className="mb-4 rounded-lg border border-escuro/15 px-4 py-3 text-xs"
+          className="mb-4 rounded-lg border border-ui-borda-controle px-4 py-3 text-xs"
         >
           Esta unidade está inativa. A página está em modo somente leitura:
           não é possível cadastrar, editar, excluir ou concluir registros vinculados, nem alterar anexos.
@@ -69,7 +74,7 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
         <CartaoIndicador
           titulo="Com atenção"
           valor={pendentes}
-          nota="A vencer ou vencidos"
+          nota="A vencer, vencidos ou sem validade"
           icone="alerta"
           tom="aviso"
         />
@@ -90,33 +95,36 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
             texto="Os documentos associados a esta unidade aparecerão aqui."
           />
         ) : (
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Documentos da unidade">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-escuro/10">
+              <tr className="border-b border-ui-borda">
                 <th className={TH}>Documento</th>
                 <th className={TH}>Responsável</th>
                 <th className={TH}>Vencimento</th>
                 <th className={TH}>Situação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-escuro/5">
-              {documentos.map((d) => (
+            <tbody className="divide-y divide-ui-divisor">
+              {pagDocs.itens.map((d) => (
                 <tr key={d.id}>
                   <td className={`${TD} font-medium`}>
                     {d.nome}
                     {d.demo && <SeloExemplo />}
-                    {d.arquivoChave && <Link className="ml-2 underline text-painel" href={`/api/documentos/${d.id}/arquivo`}>Visualizar PDF</Link>}
+                    {d.arquivoChave && <Link className="ml-2 underline text-ui-link" href={`/api/documentos/${d.id}/arquivo`}>Visualizar PDF</Link>}
                   </td>
                   <td className={TD}>{d.responsavel}</td>
                   <td className={TD}>{formatarData(d.vencimento)}</td>
-                  <td className={TD}>{d.situacao}</td>
+                  <td className={TD} data-adg-documento-status={d.situacao}>{d.situacao}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
+        <Paginacao rotulo="documentos da unidade" {...pagDocs} />
       </section>
-      {!inativa && <Link className="mb-4 inline-block text-sm underline text-painel" href="/dashboard/documentos-nova">Gerenciar documentos</Link>}
+      {!inativa && <Link className="mb-4 inline-block text-sm underline text-ui-link" href="/dashboard/documentos-nova">Gerenciar documentos</Link>}
 
       <h2 className="mb-3 text-sm font-semibold">Tarefas</h2>
       <section className={`${CARTAO} overflow-x-auto`}>
@@ -126,9 +134,10 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
             texto="As tarefas associadas a esta unidade aparecerão aqui."
           />
         ) : (
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tarefas da unidade">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-escuro/10">
+              <tr className="border-b border-ui-borda">
                 <th className={TH}>Tarefa</th>
                 <th className={TH}>Responsável</th>
                 <th className={TH}>Prazo</th>
@@ -136,8 +145,8 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
                 <th className={TH}>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-escuro/5">
-              {tarefas.map((t) => (
+            <tbody className="divide-y divide-ui-divisor">
+              {pagTarefas.itens.map((t) => (
                 <tr key={t.id}>
                   <td className={`${TD} font-medium`}>
                     {t.titulo}
@@ -155,9 +164,11 @@ export function DetalheUnidade({ unidade, documentos, tarefas }: Props) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
+        <Paginacao rotulo="tarefas da unidade" {...pagTarefas} />
       </section>
-      {!inativa && <Link className="mt-4 inline-block text-sm underline text-painel" href="/dashboard/tarefas">Gerenciar tarefas</Link>}
+      {!inativa && <Link className="mt-4 inline-block text-sm underline text-ui-link" href="/dashboard/tarefas">Gerenciar tarefas</Link>}
     </>
   );
 }

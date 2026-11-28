@@ -4,6 +4,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { NextResponse } from "next/server";
 
 import { exigirRegistroEditavel } from "@/lib/dashboard/unidade-regras";
+import type { Prisma } from "@prisma/client";
+import { transacaoDashboard } from "@/lib/dashboard/transacao";
 import { prisma } from "@/lib/prisma";
 import {
   exigirUsuarioApi,
@@ -28,8 +30,8 @@ type ContextoRota = {
 };
 
 // Localiza o documento e confirma que ele pertence ao usuário conectado.
-async function buscarDocumento(id: string, usuarioId: string) {
-  const documento = await prisma.documento.findFirst({
+async function buscarDocumento(id: string, usuarioId: string, tx: Prisma.TransactionClient = prisma) {
+  const documento = await tx.documento.findFirst({
     where: { id, usuarioId },
     select: {
       id: true,
@@ -93,14 +95,20 @@ export async function POST(_req: Request, contexto: ContextoRota) {
     // Salva o PDF com um nome aleatório, sem usar o nome enviado pelo usuário.
     await writeFile(novoCaminho, conteudo, { flag: "wx" });
 
+    let chaveAnterior: string | null;
     try {
-      await prisma.documento.update({
-        where: { id: documento.id },
-        data: {
-          arquivoNome: arquivo.name,
-          arquivoChave: novaChave,
-          arquivoTipo: "application/pdf",
-        },
+      chaveAnterior = await transacaoDashboard(async (tx) => {
+        const atual = await buscarDocumento(id, usuario.id, tx);
+        exigirRegistroEditavel(atual.unidade);
+        await tx.documento.update({
+          where: { id: atual.id },
+          data: {
+            arquivoNome: arquivo.name,
+            arquivoChave: novaChave,
+            arquivoTipo: "application/pdf",
+          },
+        });
+        return atual.arquivoChave;
       });
     } catch (erro) {
       // Se o banco falhar, remove o arquivo recém-salvo.
@@ -109,8 +117,8 @@ export async function POST(_req: Request, contexto: ContextoRota) {
     }
 
     // Depois de atualizar o banco, remove o PDF anterior, se existir.
-    if (documento.arquivoChave) {
-      await excluirArquivoDocumento(documento.arquivoChave);
+    if (chaveAnterior) {
+      await excluirArquivoDocumento(chaveAnterior);
     }
 
     return NextResponse.json({
@@ -164,23 +172,14 @@ export async function DELETE(_req: Request, contexto: ContextoRota) {
     const usuario = await exigirUsuarioApi();
     const { id } = await contexto.params;
 
-    const documento = await buscarDocumento(id, usuario.id);
-
-    exigirRegistroEditavel(documento.unidade);
-    if (!documento.arquivoChave) {
-      throw erroGeral(404, "Este documento não possui PDF anexado.");
-    }
-
-    await prisma.documento.update({
-      where: { id: documento.id },
-      data: {
-        arquivoNome: null,
-        arquivoChave: null,
-        arquivoTipo: null,
-      },
+    const chave = await transacaoDashboard(async (tx) => {
+      const documento = await buscarDocumento(id, usuario.id, tx);
+      exigirRegistroEditavel(documento.unidade);
+      if (!documento.arquivoChave) throw erroGeral(404, "Este documento ainda não possui PDF anexado.");
+      await tx.documento.update({ where: { id: documento.id }, data: { arquivoNome: null, arquivoChave: null, arquivoTipo: null } });
+      return documento.arquivoChave;
     });
-
-    await excluirArquivoDocumento(documento.arquivoChave);
+    await excluirArquivoDocumento(chave);
 
     return NextResponse.json({
       mensagem: "PDF removido com sucesso.",

@@ -20,24 +20,26 @@ export function DashboardShell({ usuario, alertas, children }: Props) {
   const fecharMenu = useCallback(() => setMenuAberto(false), []);
 
   return (
-    <ToastProvider>
-      <BuscaProvider>
-        <div className="flex min-h-screen bg-fundo-claro text-escuro">
-          <DashboardSidebar usuario={usuario} aberto={menuAberto} onFechar={fecharMenu} />
+    <div className="adg-dashboard">
+      <ToastProvider>
+        <BuscaProvider>
+          <div className="flex min-h-screen bg-ui-fundo text-ui-texto">
+            <DashboardSidebar usuario={usuario} aberto={menuAberto} onFechar={fecharMenu} />
 
-          <div className="flex min-w-0 flex-1 flex-col">
-            <DashboardHeader
-              usuario={usuario}
-              alertas={alertas}
-              onAbrirMenu={() => setMenuAberto(true)}
-            />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <DashboardHeader
+                usuario={usuario}
+                alertas={alertas}
+                onAbrirMenu={() => setMenuAberto(true)}
+              />
 
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
-              {children}
-            </main>
+              <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
-      </BuscaProvider>
-    </ToastProvider>
+        </BuscaProvider>
+      </ToastProvider>
+    </div>
   );
 }

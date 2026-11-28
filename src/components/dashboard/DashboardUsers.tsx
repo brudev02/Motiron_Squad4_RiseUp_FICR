@@ -17,10 +17,10 @@ export function DashboardUsers({ usuario }: { usuario: UsuarioSessao }) {
         descricao="Contas com acesso a este painel."
       />
 
-      <section className={`${CARTAO} overflow-x-auto`}>
+      <section className={`${CARTAO} overflow-x-auto`} tabIndex={0} aria-label="Tabela de usuários">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-escuro/10">
+            <tr className="border-b border-ui-borda">
               <th className={TH}>Usuário</th>
               <th className={TH}>Perfil</th>
               <th className={TH}>Conta criada em</th>
@@ -31,7 +31,7 @@ export function DashboardUsers({ usuario }: { usuario: UsuarioSessao }) {
             <tr>
               <td className={TD}>
                 <b className="block">{usuario.nome}</b>
-                <span className="text-escuro/60">{usuario.email}</span>
+                <span className="text-ui-secundario">{usuario.email}</span>
               </td>
               <td className={TD}>{nomePerfil[usuario.perfil]}</td>
               <td className={TD}>{formatarData(usuario.criadoEm.slice(0, 10))}</td>
@@ -43,7 +43,7 @@ export function DashboardUsers({ usuario }: { usuario: UsuarioSessao }) {
         </table>
       </section>
 
-      <p className="mt-4 rounded-xl border border-escuro/10 bg-white px-4 py-3 text-xs text-escuro/60">
+      <p className="mt-4 rounded-xl border border-ui-borda bg-ui-superficie px-4 py-3 text-xs text-ui-secundario">
         Convite de outros usuários e controle de permissões ainda não estão
         disponíveis: dependem de um cadastro de empresa e equipe que será
         implementado em uma próxima etapa. Por isso este painel mostra somente a

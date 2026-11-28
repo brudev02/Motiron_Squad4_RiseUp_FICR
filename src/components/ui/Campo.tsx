@@ -11,6 +11,7 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   /** Campo de senha, com botão de mostrar/ocultar. */
   senha?: boolean;
   olho?: boolean;
+  erro?: string;
 };
 
 // Campo de formulário das telas de acesso (login, cadastro, redefinição).
@@ -22,11 +23,14 @@ export function Campo({
   olho = true,
   className = "",
   id,
+  erro,
   ...resto
 }: Props) {
   const [visivel, setVisivel] = useState(false);
   const idGerado = useId();
   const idCampo = id ?? idGerado;
+  const idErro = `${idCampo}-erro`;
+  const descricao = [resto["aria-describedby"], erro ? idErro : undefined].filter(Boolean).join(" ") || undefined;
 
   const tipo = senha
     ? visivel
@@ -34,11 +38,10 @@ export function Campo({
       : "password"
     : (resto.type ?? "text");
 
-  // Sem rótulo, o próprio campo é um <label> (clicar no ícone foca o input).
-  const Envoltorio = rotulo ? "div" : "label";
+  // O rótulo e o botão de senha não devem ser controles aninhados.
 
   const controle = (
-    <Envoltorio
+    <div
       className={`flex h-10 items-center overflow-hidden rounded-xl bg-campo text-escuro shadow-[0_4px_6px_rgba(0,0,0,0.35)] focus-within:ring-2 focus-within:ring-white ${className}`}
     >
       {icone && (
@@ -53,7 +56,9 @@ export function Campo({
         {...resto}
         id={idCampo}
         type={tipo}
-        className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none placeholder:text-escuro/60"
+        aria-invalid={erro ? true : resto["aria-invalid"]}
+        aria-describedby={descricao}
+        className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs outline-none placeholder:text-escuro/70"
       />
 
       {senha && olho && (
@@ -66,17 +71,14 @@ export function Campo({
           <Icone nome={visivel ? "olhoFechado" : "olho"} />
         </button>
       )}
-    </Envoltorio>
+    </div>
   );
-
-  if (!rotulo) return controle;
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={idCampo} className="text-xs text-white">
-        {rotulo}
-      </label>
+      {rotulo && <label htmlFor={idCampo} className="text-xs text-white">{rotulo}</label>}
       {controle}
+      {erro && <span id={idErro} role="alert" className="text-xs text-red-200">{erro}</span>}
     </div>
   );
 }

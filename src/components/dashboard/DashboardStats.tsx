@@ -32,12 +32,12 @@ export function DashboardStats({ totais }: { totais: Resumo["totais"] }) {
             : "Nos próximos 15 dias"
         }
         icone="relogio"
-        tom={totais.aVencer + totais.vencidos > 0 ? "aviso" : "destaque"}
+        tom={totais.aVencer + totais.vencidos + totais.semValidade > 0 ? "aviso" : "destaque"}
       />
       <CartaoIndicador
         titulo="Total de pendências"
         valor={totais.pendencias}
-        nota={`${totais.tarefasPendentes} tarefas · ${totais.aVencer + totais.vencidos} documentos`}
+        nota={`${totais.tarefasPendentes} tarefas · ${totais.aVencer + totais.vencidos + totais.semValidade} documentos`}
         icone="tarefas"
         tom={totais.tarefasAtrasadas > 0 ? "perigo" : "destaque"}
       />

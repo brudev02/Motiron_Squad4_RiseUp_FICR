@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Campo } from "@/components/ui/Campo";
 import { BotaoPrincipal } from "@/components/ui/BotaoPrincipal";
-import { enviarJson, primeiraMensagem } from "@/lib/http";
+import { errosPorCampo } from "@/lib/validacao/dashboard";
+import { enviarJson, primeiraMensagem, errosDeCampo } from "@/lib/http";
 import { loginSchema } from "@/lib/validacao/auth";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 export function FormLogin({ aviso }: Props) {
   const router = useRouter();
   const [erro, setErro] = useState("");
+  const [erros, setErros] = useState<Record<string, string>>({});
   const [carregando, setCarregando] = useState(false);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -25,12 +27,15 @@ export function FormLogin({ aviso }: Props) {
     if (carregando) return;
 
     setErro("");
+    setErros({});
 
     const dados = Object.fromEntries(new FormData(evento.currentTarget));
     const validacao = loginSchema.safeParse(dados);
 
     if (!validacao.success) {
-      setErro(validacao.error.issues[0]?.message ?? "Confira os dados informados.");
+      const campos = errosPorCampo(validacao.error.issues);
+      setErros(Object.fromEntries(Object.entries(campos).map(([chave, mensagens]) => [chave, mensagens[0]])));
+      if (campos.geral) setErro(campos.geral[0] ?? "Confira os dados informados.");
       return;
     }
 
@@ -45,6 +50,9 @@ export function FormLogin({ aviso }: Props) {
     }
 
     setCarregando(false);
+    const campos = errosDeCampo(resposta.json);
+    setErros(campos);
+    if (!resposta.falhaDeRede && Object.keys(campos).length > 0 && !campos.geral) return;
 
     if (resposta.falhaDeRede) {
       setErro("Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.");
@@ -69,7 +77,7 @@ export function FormLogin({ aviso }: Props) {
       <Campo
         icone="email"
         type="email"
-        name="email"
+        name="email" erro={erros.email}
         placeholder="E-mail"
         aria-label="E-mail"
         autoComplete="email"
@@ -78,7 +86,7 @@ export function FormLogin({ aviso }: Props) {
       <Campo
         icone="cadeado"
         senha
-        name="senha"
+        name="senha" erro={erros.senha}
         placeholder="Senha"
         aria-label="Senha"
         autoComplete="current-password"
@@ -90,7 +98,7 @@ export function FormLogin({ aviso }: Props) {
           <input type="checkbox" name="lembrar" className="accent-destaque" />
           Lembrar de mim
         </label>
-        <Link href="/redefinir-senha" className="text-white/60 hover:text-white">
+        <Link href="/redefinir-senha" className="text-white/85 hover:text-white">
           Esqueceu a senha?
         </Link>
       </div>

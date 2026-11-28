@@ -2,6 +2,7 @@
 import { DashboardDocumentsNova } from "@/components/dashboard/DashboardDocumentsNova";
 import { listarDocumentos } from "@/lib/dashboard/documentos";
 import { listarUnidades } from "@/lib/dashboard/unidades";
+import { hojeISO } from "@/lib/dashboard/datas";
 import { exigirUsuario } from "@/lib/sessao";
 
 type Props = {
@@ -24,6 +25,7 @@ export default async function DocumentosNovaPage({
   return (
     <DashboardDocumentsNova
       documentos={documentos}
+      hoje={hojeISO()}
       unidades={unidades.map(({ id, nome, situacao }) => ({
         id,
         nome,

@@ -23,7 +23,7 @@ export function BotaoPrincipal({
   carregando = false,
   desabilitado = false,
 }: Props) {
-  const estilo = `inline-flex h-9 items-center justify-center rounded-full bg-destaque px-10 text-sm font-medium text-white shadow-[0_4px_6px_rgba(0,0,0,0.35)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-70 ${
+  const estilo = `inline-flex h-9 items-center justify-center rounded-full bg-destaque px-10 text-sm font-medium text-escuro shadow-[0_4px_6px_rgba(0,0,0,0.35)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-70 ${
     largura === "total" ? "h-10 w-full" : "min-w-40"
   }`;
 
