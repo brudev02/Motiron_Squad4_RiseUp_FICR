@@ -58,8 +58,9 @@ Motiron/
 | **React**  |  Construção da interface e componentes  |
 | **TypeScript**  |  Tipagem e organização do código  |
 | **JavaScript**  |  Implementação de funcionalidades |
-| HTML5  |  Estrutura das páginas  |
-| CSS3  |  Estilização e responsividade  |
+| **HTML5 e CSS3**  |  Estrutura e estilização das páginas  |
+| **Tailwind CSS**  |  Estilização e responsividade  |
+| **SQLLite**  |  Armazenamento local dos dados  |
 
 ---
 
@@ -86,23 +87,23 @@ Motiron/
 **Pré-requisitos:** Node.js, npm e Git.
 
 #### Clonar o repositório
-> git clone https://github.com/brudev02/Motiron_Squad4_RiseUp_FICR.git
+git clone https://github.com/brudev02/Motiron_Squad4_RiseUp_FICR.git
 
 #### Acessar a pasta do projeto
-> cd Motiron_Squad4_RiseUp_FICR
+cd Motiron_Squad4_RiseUp_FICR
 
 #### Instalar as dependências
-> npm install
+npm install
 
 #### Configurar o ambiente
-> copie `.env.example` para `.env` e defina `JWT_SECRET` (string aleatória com no mínimo 32 caracteres)
+copie `.env.example` para `.env` e defina `JWT_SECRET` (string aleatória com no mínimo 32 caracteres)
 
 #### Criar ou atualizar o banco de dados local (SQLite)
 > Faça backup do banco existente antes de atualizar.
-> npm run db:push
+npm run db:push
 
 #### Iniciar o ambiente de desenvolvimento
-> npm run dev
+npm run dev
 
 Acesse `http://localhost:3000`, crie uma conta em **Começar agora** e entre pelo **Entrar**. O dashboard fica em `/dashboard` e só abre com sessão válida. Em **Configurações** é possível carregar (e remover) dados de exemplo.
 
