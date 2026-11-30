@@ -109,11 +109,11 @@ Acesse `http://localhost:3000`, crie uma conta em **Começar agora** e entre pel
 
 Verificações: `npm run lint`, `npm run build`, `node tests/regras-negocio.cjs` e `node tests/entregas-obrigatorias.cjs`.
 
-### Arquitetura
+## Arquitetura
 
 App Router (Next.js) com páginas de servidor para consultas e componentes React para a interface. Rotas REST autenticadas validam os dados com Zod e usam Prisma/SQLite. A sessão JWT é conferida no servidor; os registros são isolados por usuário. Após operações CRUD, `revalidatePath` e `router.refresh()` atualizam os dados sem F5.
 
-#### Organização e responsabilidades
+## Organização e responsabilidades
 
 - `src/app/`: páginas, layouts e rotas de API do Next.js.
 - `src/components/auth/`, `landing/`, `dashboard/` e `ui/`: componentes por contexto e componentes reutilizáveis.
